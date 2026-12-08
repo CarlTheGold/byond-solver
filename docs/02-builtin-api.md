@@ -445,7 +445,7 @@ These are available everywhere without qualification.
 | `values_dot(list1, list2)` | Dot product (516+) |
 | `values_cut_over(alist, max, inclusive=0)` | Удаляет элементы со значением больше `max` (или равным, если `inclusive`); не-числа и NaN тоже удаляются (516+) |
 | `values_cut_under(alist, min, inclusive=0)` | Удаляет элементы со значением меньше `min` (516+) |
-| `turn(dir, angle)` / `turn(icon, angle)` / `turn(matrix, angle)` / `turn(vector, angle)` / `turn(vector, vector)` | Поворот направления (кратно 45°, против часовой), иконки (по часовой), матрицы, вектора (2D или вокруг вектора B) |
+| `turn(dir, angle)` / `turn(icon, angle)` / `turn(matrix, angle)` / `turn(vector, angle)` / `turn(vector, vector)` | Поворот направления (кратно 45°, против часовой), иконки (по часовой), матрицы, вектора (2D или вокруг вектора B) | ⚠ Метод `V.Turn(angle)` поворачивает **по часовой** (обратно `turn()`), для совместимости; см. справку vector/Turn.
 | `typesof(type, ...)` | Список типа и всех его потомков; работает и с процедурами/вербами |
 | `text2path(text)` | Текст → путь типа или `null` |
 | `text2ascii(text, pos=1)` | Код первого символа по **байтовой** позиции (`*_char()` варианты — по символам) |

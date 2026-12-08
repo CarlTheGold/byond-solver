@@ -329,10 +329,10 @@ These are available everywhere without qualification.
 | `uppertext(text)` | Uppercase |
 | `capitalize(text)` | Capitalize first letter |
 | `trimtext(text)` | Trim whitespace (515+) |
-| `replacetext(text, find, replace)` | Replace all occurrences |
-| `splittext(text, delimiter)` | Split to list |
+| `replacetext(text, find, replace)` | Replace all occurrences. Регистр не учитывается; если `find` в нижнем регистре, замена повторяет регистр найденного (`One` → `Two`). `find` может быть регэкспом; `replace` может быть процедурой (получает найденный текст). Для регистрозависимого — `replacetextEx()` |
+| `splittext(text, delimiter, Start=1, End=0, include_delimiters=0)` | Split to list. Разделитель — текст (регистрозависимый) или регэксп; подряд идущие разделители дают пустые элементы (`"a,,b"` → 3). Пустая строка → пустой список. Старт/конец не обрезают строку (515.1624). Регэксп с группами — группы попадают в список |
 | `jointext(list, delimiter)` | Join list to text |
-| `num2text(num)` | Number to text |
+| `num2text(N, SigFig=6)` / `num2text(N, Digits, Radix)` | Number to text. Научная нотация, если значащих цифр больше `SigFig`: `num2text(12,1)` = `"1.2e1"`. Вторая форма — с основанием (`num2text(11, 2, 16)` = `"0b"`), только целая часть, в пределах 32 бит |
 | `text2num(text)` | Text to number |
 | `md5(text)` / `md5(file("path"))` | MD5 hash. Для внешнего файла передавать `file()`, иначе хешируется само имя. Для кэша — `md5('name')`. Не text/file → `null` |
 | `url_encode(text)` | URL encode |
@@ -340,7 +340,7 @@ These are available everywhere without qualification.
 | `html_encode(text)` | HTML encode |
 | `html_decode(text)` | HTML decode |
 | `prob(num)` | Random chance (0-100) |
-| `rand(min, max)` | Random number |
+| `rand(L=0, H)` / `rand()` | Случайное целое от L до H включительно; без аргументов — от 0 до 1 (дробное). `rand_seed(seed)` задаёт последовательность (воспроизводима только в той же системе) |
 | `pick(...)` | Random choice from args |
 | `input()` | Player input prompt |
 | `alert()` | Alert dialog |

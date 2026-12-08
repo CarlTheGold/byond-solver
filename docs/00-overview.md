@@ -41,7 +41,7 @@ BYOND is best known as the engine behind **Space Station 13 (SS13)**, one of the
 Some procs need client data (e.g., `winget()` for UI state, `input()` for player input). These work via:
 
 1. Server sends a message (e.g., `WINGET_MSG`) with a prompt ID.
-2. The current proc is **split** (duplicated) and put on a background queue.
+2. The current proc is **split** (duplicated) and put on a background queue. *(Внутренний протокол, в справке не описан; справка говорит только о том, что вызов спит до ответа — `sleep`, `input`, `call_ext` с `byond,await:`.)*
 3. Client replies with the data + prompt ID.
 4. Server finds the waiting proc, gives it the return value, and resumes it.
 
@@ -100,7 +100,7 @@ DM uses **cooperative multitasking**, not threads:
 
 - `sleep(n)` — yields control for `n` deciseconds (1/10s). The proc resumes later.
 - `spawn` — forks the current proc; both continue independently.
-- `set background` — makes a proc run in the background (doesn't block the caller).
+- `set background = 1` — процедура периодически засыпает, чтобы обрабатывались другие события (см. справку, раздел `background setting`). Вызывающий код не ждёт её иначе, чем обычно; вызываемые ею процедуры не становятся фоновыми. Переключения возможны только в точках цикла (`for`/`while`).
 
 There is no preemption. A proc runs until it sleeps, spawns, or returns. This means:
 

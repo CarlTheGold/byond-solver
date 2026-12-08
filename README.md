@@ -22,7 +22,8 @@
 11. `docs/09-codebase-index.md` — какие кодбазы SS13 существуют и как их скачать.
 12. `docs/10-codebase-differences.md` — **чем отличаются кодбазы** (хуки, сигналы, UI). Перед переносом шаблона проверьте здесь.
 13. `docs/11-shaders-and-rendering.md` — шейдеры в BYOND (их нет, есть фильтры), `filter()`, планы, `render_target`/`render_source`, `KEEP_TOGETHER`.
-14. `parser/README.md` — как запускать парсер из bash.
+14. `docs/12-byond-reference-digest.md` — **конспект официальной справки BYOND** (`info.html`): null, препроцессор, `#pragma`, текст, atom/movable, движение, переменные атома. Статус чтения (сколько чанков из 150) — в начале файла.
+15. `parser/README.md` — как запускать парсер из bash.
 
 Главное правило: **сначала проверяйте по коду**. Для SS13-кода — `docs/generated/` и `grep`
 по кодбазе, для версии BYOND — `docs/07-patches-and-versions.md` и номер сборки.

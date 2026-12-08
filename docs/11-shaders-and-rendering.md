@@ -107,17 +107,49 @@ target_appearance_with_filters.filters = filter(type="color",color=greyscale_wit
 
 ## 3. Цветовые матрицы (справка «Color matrix»)
 
-- RGB-only: 9–12 значений.
-- RGBA: 16–20 значений.
-- Построчно: строки `list(red_row, green_row, blue_row, alpha_row, constant_row)`, где каждая строка — список значений или `null`.
+Источник: `https://www.byond.com/docs/ref/info.html`, раздел «Color matrix» (Special notes → Display; текст прочитан полностью, чанк 120 из 150). **[справка]**
 
-Матрица задаётся в `atom.color`, `client.color` и `filter(type="color", color=...)`. **[справка]**
+Матрица преобразует цвет так же, как `/matrix` преобразует координаты, только для RGBA. Она 5×5, но пятый столбец всегда фиксирован, поэтому задаются 20 значений:
 
-Пространства: RGB (по умолчанию), HSV, HSL, HCY (`filter(..., space=FILTER_COLOR_HSV)`). **[справка, код tg]** Пример из tgstation — `code/modules/art/statues.dm:556`, см. раздел 2.3.
+```
+                |rr rg rb ra 0|
+                |gr gg gb ga 0|
+[r g b a 255] x |br bg bb ba 0| = [r' g' b' a' 255]
+                |ar ag ab aa 0|
+                |cr cg cb ca 1|
+```
 
-Замечания по версиям: 516.1667 (альфа зажимается), 516.1689 (чтение альфы при матрице — `matrix[16]*255`; запись через clear row). Подробности — `docs/07`, раздел 4.
+- `rg` читается как «красный → зелёный»: какая доля красного уходит в зелёный на выходе. `c…` — константа.
+- Единичная матрица: `rr`, `gg`, `bb`, `aa` равны 1, остальное 0.
+- Формула из справки:
 
-Справка про генераторы (`Generators`) — отдельный раздел; цветовые градиенты в справке — список пар `list(0, "#f00", 1, "#fff")`. **[справка]**
+```
+new_red   = red*rr + green*gr + blue*br + alpha*ar + 255*cr
+new_green = red*rg + green*gg + blue*bg + alpha*ag + 255*cg
+new_blue  = red*rb + green*gb + blue*bb + alpha*ab + 255*cb
+new_alpha = red*ra + green*ga + blue*ba + alpha*aa + 255*ca
+```
+
+- Удобнее думать о строках: каждая строка — что становится из одной единицы входного канала. Первая строка — RGBA-результат для единицы красного.
+- Константа умножается на 255: `cr = 1` добавляет 255 к красному.
+
+Форматы значения для `atom.color` и `client.color`:
+
+- RGB-only, 9–12 значений: `list(rr,rg,rb, gr,gg,gb, br,bg,bb, cr,cg,cb)`.
+- RGBA, 16–20 значений: `list(rr,rg,rb,ra, gr,gg,gb,ga, br,bg,bb,ba, ar,ag,ab,aa, cr,cg,cb,ca)`.
+- Построчно: `list(red_row, green_row, blue_row, alpha_row, constant_row)`, где строка — три значения `rgb()` или `null` (строка по умолчанию).
+
+Чтение переменной, заданной матрицей, возвращает полный список из 20 значений: каждые 4 — строка без пятого столбца. В `MapColors()` (процедура `icon`) значения передаются аргументами, а не списком. **[справка]**
+
+### Другие цветовые пространства
+
+Фильтр `color` (раздел 2.2) позволяет считать матрицу в других пространствах. Тогда вместо red/green/blue стоят значения этого пространства: в HSL — hue вместо red, saturation вместо green, luminance вместо blue; alpha остаётся alpha. Порядок: RGB → пространство матрицы → матрица → обратно в RGB. **[справка]**
+
+### Градиенты (связанный раздел «Color gradient»)
+
+Градиент — список «позиция, цвет»: `list(0, "#f00", 1, "#fff")`; можно `list("red", "white")`. Числа можно пропускать (заполняются соседними), повторять одно число для резкого перехода, добавить `"loop"` для повторения; `"space"` задаёт пространство интерполяции. Сейчас градиенты используются частицами и процедурой `gradient`. **[справка]**
+
+Замечания по версиям: 516.1667 — альфа зажимается в 0–255; 516.1689 — чтение альфы при матрице даёт `matrix[16]*255`, запись — через обнуление строки альфы (`docs/07`, раздел 4).
 
 ---
 
@@ -323,7 +355,7 @@ Readme перечисляет ещё: «Texture Atlas» (повреждение 
 
 ## Источники
 
-- Справка BYOND: `https://www.byond.com/docs/ref/info.html` (чанки 0 и 120–123 из 150); `https://www.byond.com/docs/ref/contents.html` (чанк 0 из 9).
+- Справка BYOND: `https://www.byond.com/docs/ref/info.html` (чанки 0, 118–123 из 150); `https://www.byond.com/docs/ref/contents.html` (чанк 0 из 9).
 - Форум: `post/2542016` (2020, Open); `post/2373990` (2018, Resolved 512.1427); `post/2580951` (513 features, Announcements); `post/2889670` (Ter13, Advanced Rendering).
 - tgstation master (sha 56281fc): `code/__HELPERS/filters.dm`, `code/datums/datum.dm`, `code/__DEFINES/layers.dm`, `code/__DEFINES/lighting.dm`, `code/__HELPERS/lighting.dm`, `code/__HELPERS/ref.dm`, `code/__DEFINES/blend_modes.dm`, `code/__DEFINES/_flags.dm`, `code/__DEFINES/sight.dm`, `code/__DEFINES/colors.dm`, `code/_onclick/hud/rendering/` (включая `_render_readme.md`).
 - BeeStation-Hornet master (sha 149c029): `code/__DEFINES/client_eye.dm`.

@@ -23,7 +23,8 @@
 12. `docs/10-codebase-differences.md` — **чем отличаются кодбазы** (хуки, сигналы, UI). Перед переносом шаблона проверьте здесь.
 13. `docs/11-shaders-and-rendering.md` — шейдеры в BYOND (их нет, есть фильтры), `filter()`, планы, `render_target`/`render_source`, `KEEP_TOGETHER`.
 14. `docs/12-byond-reference-digest.md` — **конспект официальной справки BYOND** (`info.html`): null, препроцессор, `#pragma`, текст, atom/movable, движение, переменные атома. Статус чтения (сколько чанков из 150) — в начале файла.
-15. `parser/README.md` — как запускать парсер из bash.
+15. `parser/README.md` — как запускать парсер и линтер из bash. `parser/dm_check.py` — эвристическая проверка
+    кода по этой базе знаний (версии BYOND, ловушки, пути типов); не компилятор.
 
 Главное правило: **сначала проверяйте по коду**. Для SS13-кода — `docs/generated/` и `grep`
 по кодбазе, для версии BYOND — `docs/07-patches-and-versions.md` и номер сборки.
@@ -58,7 +59,9 @@ byond-solver/
 ├── parser/
 │   ├── dm_parser.py                  # разбор одного .dm-файла (stdlib)
 │   ├── analyze.py                    # запросы по всему дереву .dm, кэш
-│   ├── test_dm_parser.py             # unittest, 20 тестов
+│   ├── dm_check.py                   # эвристический линтер по правилам базы знаний
+│   ├── test_dm_parser.py             # unittest, 22 теста
+│   ├── test_dm_check.py              # unittest, 45 тестов линтера
 │   └── README.md                     # как запускать парсер
 ├── tools/
 │   ├── fetch_ss13.py                 # скачать кодбазу с GitHub в ~/.cache/ss13/
@@ -82,6 +85,10 @@ python3 parser/analyze.py find-proc $DIR attackby
 python3 parser/analyze.py resolve $DIR /obj/machinery/apc attackby --show
 python3 parser/analyze.py subtypes $DIR /obj/machinery --direct
 python3 parser/analyze.py grep-body $DIR "SEND_SIGNAL\(" --limit 20
+
+# эвристическая проверка кода (не компилятор; см. parser/README.md)
+python3 parser/dm_check.py --rules
+python3 parser/dm_check.py FILE.dm --tree ~/.cache/ss13/tgstation__tgstation__master --target 516.1659
 ```
 
 ## Майнинг кодбаз SS13

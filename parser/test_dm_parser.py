@@ -139,5 +139,33 @@ class TestRegressions(unittest.TestCase):
         self.assertIn("/obj/after", [t.path for t in res.types])
 
 
+class TestRawStrings(unittest.TestCase):
+    """Регрессии по tgstation: сырые строки @@...@, @'...' и маркер {" внутри сырой строки."""
+
+    def test_raw_string_with_quotes_does_not_leak(self):
+        # до исправления `"` внутри @@...@ начинала строку, и весь остаток файла терялся
+        src = (
+            "/datum/s/stutter\n"
+            "\tstutter_regex ||= regex(@@^([\\s\"'()]*)([a-z])(.*)@, \"i\")\n"
+            "\n"
+            "/datum/s/stutter/apply(x)\n"
+            "\treturn x\n"
+        )
+        res = d.parse_text(src)
+        self.assertEqual([t.path for t in res.types], ["/datum/s/stutter"])
+        self.assertIn("apply", [p.name for p in res.procs])
+
+    def test_brace_quote_inside_raw_string_is_not_multiline_start(self):
+        # tgstation: regex(@\'...\\{\"...\\}...\', "g") - это не начало {" ... "}
+        src = (
+            "var/static/regex/a = new(@'\\{\"([a-z]*)\"\\}', \"g\")\n"
+            "var/static/regex/b = new(@'x', \"m\")\n"
+            "/obj/after\n"
+        )
+        res = d.parse_text(src)
+        self.assertIn("/obj/after", [t.path for t in res.types])
+        self.assertEqual(sorted(v.name for v in res.vars), ["a", "b"])
+
+
 if __name__ == "__main__":
     unittest.main()

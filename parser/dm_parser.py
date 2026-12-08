@@ -37,7 +37,8 @@ from typing import Dict, List, Optional, Tuple
 KEYWORDS = ("var", "proc", "verb")
 VAR_MODIFIERS = {"static", "const", "global", "tmp", "final", "protected", "private"}
 
-_SPECIAL = re.compile(r'/\*|//|"|\'|\{"')
+# сырые строки: @@...@, @"...", @'...', @/.../ (разделитель - символ после @, без экранирования)
+_SPECIAL = re.compile(r'/\*|//|@[@"\'/]|"|\'|\{"')
 _HEADER = re.compile(r"/?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*")
 _ASSIGN = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
 _MACRO = re.compile(r"^([A-Z][A-Z0-9_]*)\s*\((.*)\)\s*$")
@@ -187,6 +188,12 @@ def clean_source(text: str) -> str:
         elif tok == "//":
             e = text.find("\n", s)
             pos = n if e < 0 else e
+        elif len(tok) == 2 and tok[0] == '@':
+            q = tok[1]
+            e = text.find(q, s + 2)
+            e = n if e < 0 else e + 1
+            out.append(text[s:e])
+            pos = e
         elif tok == '{"':
             e = text.find('"}', s + 2)
             e = n if e < 0 else e + 2
@@ -199,7 +206,7 @@ def clean_source(text: str) -> str:
     return "".join(out)
 
 
-_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+_STRING_RE = re.compile(r'@@[^@]*@|@/[^/]*/|@"[^"]*"|@\'[^\']*\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 
 
 def _bracket_depth(text: str) -> int:
@@ -260,8 +267,10 @@ def logical_lines(clean: str) -> List[Tuple[int, str, str]]:
             buf = (buf + " " if buf else "") + body
             continue
         else:
-            opens = body.count('{"')
-            closes = body.count('"}')
+            # считаем маркеры вне строковых литералов: `{"` внутри сырой строки @'...' - не начало строки
+            bare = _STRING_RE.sub('""', body)
+            opens = bare.count('{"')
+            closes = bare.count('"}')
             if opens > closes:
                 in_multi = True
                 buf = (buf + " " if buf else "") + body

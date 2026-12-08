@@ -1,0 +1,96 @@
+# parser — разбор DM-кода (BYOND / SS13)
+
+Два файла на чистом Python 3 (stdlib, зависимостей нет). Проверено на Python 3.11.
+
+| Файл | Назначение |
+|---|---|
+| `dm_parser.py` | разбирает один `.dm`-файл: типы, `var`, `proc`/`verb`, `#define`, макро-блоки, `#include` |
+| `analyze.py` | индексирует целое дерево `.dm` и отвечает на запросы: поиск proc, наследование, переменные, grep по телам |
+| `test_dm_parser.py` | 17 unittest-тестов |
+
+Парсер работает построчно и не выполняет препроцессор. Поэтому результаты приблизительные:
+`#ifdef` не вычисляется, макросы не раскрываются, наследование строится по префиксу пути.
+Для подтверждения используйте `grep -rn`.
+
+## Быстрый старт
+
+Из корня репозитория:
+
+```bash
+# разбор одного файла (человекочитаемый вывод)
+python3 parser/dm_parser.py examples/sample_machinery.dm
+
+# то же в JSON (тела proc не включаются, пока не указан --bodies)
+python3 parser/dm_parser.py examples/sample_machinery.dm --json --bodies
+
+# тесты
+cd parser && python3 -m unittest test_dm_parser
+```
+
+## Работа с кодбазой (analyze.py)
+
+Команды принимают `<DIR>` — любой каталог с `.dm` (поиск рекурсивный). Для tgstation это `code/`.
+
+```bash
+DIR=~/.cache/ss13/tgstation__tgstation__master/code
+
+python3 parser/analyze.py summary $DIR                       # сколько типов, proc, переменных, проблем разбора
+python3 parser/analyze.py find-proc $DIR attackby            # все определения proc с таким именем
+python3 parser/analyze.py find-type $DIR /obj/machinery      # все типы с этим префиксом пути
+python3 parser/analyze.py subtypes $DIR /obj/machinery/apc   # прямые (--direct) или все подтипы
+python3 parser/analyze.py resolve $DIR /obj/machinery/apc/high_capacity Initialize --show
+                                                             # где proc определён для типа, с учётом наследования
+python3 parser/analyze.py vars $DIR /obj/machinery/apc       # переменные типа с учётом наследования
+python3 parser/analyze.py grep-body $DIR "SEND_SIGNAL\(" --limit 50 --proc Destroy
+                                                             # поиск по телам proc (--proc ограничивает именем)
+python3 parser/analyze.py defines $DIR COMSIG_ATOM_          # #define по префиксу имени
+python3 parser/analyze.py macros $DIR SUBSYSTEM_DEF          # макро-блоки по имени
+python3 parser/analyze.py json $DIR -o /tmp/index.json --no-bodies   # полный индекс в JSON
+```
+
+Флаг `--no-cache` ставится до подкоманды:
+
+```bash
+python3 parser/analyze.py --no-cache summary $DIR
+```
+
+Индекс кэшируется в `~/.cache/dm_parser` (или в `$DM_PARSER_CACHE`). Первый запуск на
+tgstation занимает около 8 секунд, повторные — около 1,7 секунды.
+
+## Как читать вывод
+
+- `resolve` печатает цепочку наследования и определения от самого конкретного к общему.
+  Строка `file:line` указывает место в исходнике.
+- `vars` помечает источник: `declared on T` — переменная объявлена в T;
+  `override on T` — значение переопределено в T.
+- `summary` печатает число проблем разбора. См. ниже.
+
+## Известные ограничения
+
+- На tgstation (7513 файлов) остаётся 13 строк с проблемами разбора (из них: 3 строки с отступом
+  пробелами в исходнике, `rust_g.dm`, `_dreamluau.dm`; 8 строк продолжения `list(...)`, которые
+  не склеились с выражением, например `sheet_types.dm:304`, `reader.dm:802-807`; 2 строки
+  абсолютных путей в многострочных списках, `uplink_kits.dm:315`, `waystation.dm:42`).
+  Они не портят индекс типов, proc и переменных: на них теряется только одна строка.
+- `summary` печатает `SUBSYSTEM_DEF blocks: 97` — это точное совпадение имени макроса. Вместе
+  с `PROCESSING_SUBSYSTEM_DEF`, `TIMER_SUBSYSTEM_DEF`, `VERB_MANAGER_SUBSYSTEM_DEF` получается 141,
+  столько же, сколько находит `tools/mine_ss13.py`.
+- Макросы вида `#define FOO(x) ...` не раскрываются. Тело proc берётся как есть.
+- Ветки `#ifdef`/`#ifndef` индексируются все; поле `cond` в результатах показывает условие.
+- Предохранитель `_MAX_JOIN_LINES = 3000` ограничивает склейку строк при незакрытых скобках.
+  Большие литералы `GLOBAL_LIST_INIT` в tgstation занимают более 400 строк, поэтому порог
+  выставлен заведомо выше.
+
+## Использование из Python
+
+```python
+import sys
+sys.path.insert(0, "parser")
+import analyze
+
+idx = analyze.Index("/path/to/code", keep_bodies=True, use_cache=True)
+# дальше — методы объекта Index, см. analyze.py
+```
+
+Для разбора одного файла достаточно `dm_parser.parse_file(path)`, который возвращает
+`ParseResult` с полями `types`, `vars`, `overrides`, `procs`, `defines`, `macros`, `includes`, `issues`.

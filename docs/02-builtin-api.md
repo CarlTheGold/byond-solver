@@ -323,8 +323,8 @@ These are available everywhere without qualification.
 |------|-------------|
 | `length(text)` | String length |
 | `findtext(text, sub, start, end)` | Find substring |
-| `findtextEx(text, sub, start, end)` | Case-insensitive find |
-| `copytext(text, start, end)` | Extract substring |
+| `findtextEx(text, sub, start, end)` | Case-SENSITIVE find (справка: `findtext` нечувствителен к регистру, `findtextEx` — чувствителен) |
+| `copytext(text, start, end)` | Extract substring. Позиции в байтах, не в символах (для Unicode — `copytext_char()`). Отрицательные позиции считаются с конца; `end=0` = `length+1` |
 | `lowertext(text)` | Lowercase |
 | `uppertext(text)` | Uppercase |
 | `capitalize(text)` | Capitalize first letter |
@@ -421,7 +421,7 @@ These are available everywhere without qualification.
 
 | Proc | Description |
 |------|-------------|
-| `call_ext(lib, func, ...)` | Call external library (515+, replaces `call`) |
+| `call_ext(lib, func)(args...)` | Call external library (515+, replaces `call` for libraries). Вызов в два шага: сначала поиск функции, затем аргументы. Строковая версия или Byondapi (`byond:name`); асинхронная `byond,await:` спит до `Byond_Return()`. Справка, `call_ext` |
 | `load_ext(lib, func)` | Load external proc info (516+) |
 
 ### Other

@@ -21,7 +21,8 @@
 10. `docs/generated/` — майнинг четырёх кодбаз SS13: сигнатуры, примеры, частоты.
 11. `docs/09-codebase-index.md` — какие кодбазы SS13 существуют и как их скачать.
 12. `docs/10-codebase-differences.md` — **чем отличаются кодбазы** (хуки, сигналы, UI). Перед переносом шаблона проверьте здесь.
-13. `parser/README.md` — как запускать парсер из bash.
+13. `docs/11-shaders-and-rendering.md` — шейдеры в BYOND (их нет, есть фильтры), `filter()`, планы, `render_target`/`render_source`, `KEEP_TOGETHER`.
+14. `parser/README.md` — как запускать парсер из bash.
 
 Главное правило: **сначала проверяйте по коду**. Для SS13-кода — `docs/generated/` и `grep`
 по кодбазе, для версии BYOND — `docs/07-patches-and-versions.md` и номер сборки.
@@ -43,6 +44,7 @@ byond-solver/
 │   ├── 08-forum-solutions.md         # индекс форумных решений
 │   ├── 09-codebase-index.md          # кодбазы SS13 и их состояние в репозитории
 │   ├── 10-codebase-differences.md    # различия кодбаз: хуки, сигналы, UI, версии BYOND
+│   ├── 11-shaders-and-rendering.md   # фильтры, рендер-конвейер, шейдеры (их в DM нет)
 │   ├── generated/                    # майнинг кодбаз (tools/mine_ss13.py)
 │   │   ├── README.md                 # индекс майнинга и как его обновить
 │   │   ├── tgstation-*.md            # 5 файлов: subsystems, signals, core-procs, idioms, examples
@@ -105,13 +107,13 @@ tgstation. Список остальных кодбаз — в `docs/09-codebase
 
 - **Минимум для tgstation:** 516.1659. Сборка 516.1660 заблокирована `#error` из-за бага `(x in vars)`
   (`code/__byond_version_compat.dm`). См. `docs/03-ss13-architecture.md`.
-- **Минимум для других кодбаз** (`docs/10-codebase-differences.md`): BeeStation 516.1666, Paradise 516.1674. Baystation12 не закрепляет версию (заготовка `DM_VERSION < 517`).
+- **Минимум для других кодбаз** (`docs/10-codebase-differences.md`, `docs/09-codebase-index.md`): BeeStation 516.1666, Paradise 516.1674. Baystation12 не закрепляет версию (заготовка `DM_VERSION < 517`). Skyrat 515.1627, Shiptest 515.1644, ss220 Paradise 516.1674 — по их `__byond_version_compat.dm` (проверено по GitHub API 2026-12-08, код не скачивался).
 - **515** — указатели, `::`, `nameof()`, `__TYPE__`/`__PROC__`, `call_ext`/Byondapi.
 - **516** — векторы, pixloc, `alist()`, `caller`/`callee`, `astype()`, WebView2 в клиенте.
 - Полный список ломающих изменений, фиксов и открытых багов — `docs/07-patches-and-versions.md`.
 
 Самое важное, что противоречит старым гайдам: `call()` → `call_ext()`; `splittext` не обрезает;
-`time2text(0)` возвращает не текущее время (используйте `null`); `text2num` не парсит NaN;
+`time2text(0)` возвращает `null` (516.1668), а не текущее время; `text2num` не парсит NaN;
 `render_source` якорится к левому нижнему углу. Подробнее — `docs/07-patches-and-versions.md` и раздел 6 там же.
 
 ## Ключевые факты

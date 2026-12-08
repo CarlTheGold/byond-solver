@@ -10,12 +10,12 @@
 | `tgstation/tgstation` | master | основной код, /tg/station | **майнится**, `docs/generated/tgstation-*` (sha 56281fc) |
 | `ParadiseSS13/Paradise` | master | Paradise (требует BYOND 516.1674+) | **майнится**, `docs/generated/paradise-*` (sha ae6a6bf) |
 | `Baystation12/Baystation12` | dev | Baystation 12 (NanoUI, без компонентов и COMSIG) | **майнится**, `docs/generated/baystation12-*` (sha c995761) |
-| `Aurorastation/Aurora.3` | master | Aurora | не скачивалась |
-| `ss220-space/Paradise` | master220 | форк Paradise | не скачивалась |
+| `Aurorastation/Aurora.3` | master | Aurora (минимум BYOND не найден в `_compile_options.dm`, не проверено) | не скачивалась |
+| `ss220-space/Paradise` | master220 | форк Paradise (минимум BYOND 516.1674 по `__byond_version_compat.dm`) | не скачивалась |
 | `BeeStation/BeeStation-Hornet` | master | BeeStation (требует BYOND 516.1666+) | **майнится**, `docs/generated/beestation-*` (sha 149c029) |
 | `vgstation-coders/vgstation13` | — | vgstation | не скачивалась (имя проверено по API) |
-| `Skyrat-SS13/Skyrat-tg` | — | Skyrat (форк tgstation) | не скачивалась |
-| `shiptest-ss13/Shiptest` | — | Shiptest | не скачивалась |
+| `Skyrat-SS13/Skyrat-tg` | — | Skyrat (форк tgstation; минимум BYOND 515.1627 по `__byond_version_compat.dm`) | не скачивалась |
+| `shiptest-ss13/Shiptest` | — | Shiptest (минимум BYOND 515.1644 по `__byond_version_compat.dm`) | не скачивалась |
 
 Имена, которые не подтвердились через API: `BeeStation-Hornet/BeeStation-Hornet`,
 `ParadiseSS13/Paradise-Legacy`, `Cruor/ss13`. Не используйте их.

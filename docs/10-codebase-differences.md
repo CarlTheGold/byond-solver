@@ -24,9 +24,12 @@
 
 | | tgstation | BeeStation | Paradise | Baystation12 |
 |---|---|---|---|---|
-| `SUBSYSTEM_DEF` блоков | 141 | 131 | 87 | 72 |
+| Макросы `*SUBSYSTEM_DEF` (все варианты: `PROCESSING_`, `TIMER_`, `MOVEMENT_` и др.) | 141 | 131 | 87 | 72 |
+| Только `SUBSYSTEM_DEF(` (без префикса) | 97 | 96 | 70 | 62 |
 | Базовый `Initialize` | `/atom/proc/Initialize(mapload, ...)` | тот же | `/atom/proc/Initialize(mapload, ...)` | `/atom/proc/Initialize(mapload, ...)` (`code/game/atoms.dm:76`) |
-| `/atom/New` и `SSatoms` | да, `/atom/New` в `game/atom/atoms_initializing_EXPENSIVE.dm:65` | `/atom/New` определён 1 раз, `SSatoms` в 11 файлах | `/atom/New` определён 1 раз, `SSatoms` в 6 файлах | (механизм очереди не проверялся построчно) |
+| `/atom/New` и `SSatoms` | `/atom/New` определён 1 раз (`game/atom/atoms_initializing_EXPENSIVE.dm:65`), `SSatoms` в 27 файлах | `/atom/New` определён 1 раз, `SSatoms` в 20 файлах | `/atom/New` определён 1 раз (`game/atoms.dm:152`), `SSatoms` в 11 файлах | `/atom/New(loc, ...)` определён 1 раз (`game/atoms.dm:42`), `SSatoms` в 5 файлах |
+| Очередь инициализации | `/atom/New` передаёт в `SSatoms.InitAtom` (`atoms_initializing_EXPENSIVE.dm:65`). Обход очереди построчно не сверен | не проверено построчно | `SSatoms.InitAtom` в `controllers/subsystem/non_firing/SSatoms.dm:63`: `switch(result)`; при `LATELOAD` на загрузке карты атом кладётся в `late_loaders`, иначе сразу `LateInitialize()` | `InitializeAtoms()` в `controllers/subsystems/atoms.dm:40`: проход по `world`, затем `init_queue` (атомы с аргументами из `/atom/New`), затем `LateInitialize` для `late_init_queue` |
+| Значения `INITIALIZE_HINT_*` | `NORMAL 0`, `LATELOAD 1`, `QDEL 2` (`__DEFINES/subsystems.dm`) | `NORMAL 0`, `LATELOAD 1`, `QDEL 2` (`__DEFINES/subsystems.dm:79–90`) | `NORMAL 0`, `LATELOAD 1`, `QDEL 2` (`__DEFINES/subsystems.dm:34–36`) | `NORMAL 1`, `LATELOAD 2`, `QDEL 3` (`__defines/__initialization.dm:6–8`) |
 
 Важно: в отчётах `*-core-procs.md` сигнатуры идут по **частоте** переопределений. У Baystation12
 самая частая запись для `Initialize` — `/mob/proc/Initialize()` без аргументов, но базовый

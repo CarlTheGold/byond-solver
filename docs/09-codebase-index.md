@@ -13,7 +13,7 @@
 | `Aurorastation/Aurora.3` | master | Aurora (минимум BYOND не найден в `_compile_options.dm`, не проверено) | не скачивалась |
 | `ss220-space/Paradise` | master220 | форк Paradise (минимум BYOND 516.1674 по `__byond_version_compat.dm`) | не скачивалась |
 | `BeeStation/BeeStation-Hornet` | master | BeeStation (требует BYOND 516.1666+) | **майнится**, `docs/generated/beestation-*` (sha 149c029) |
-| `vgstation-coders/vgstation13` | — | vgstation | не скачивалась (имя проверено по API) |
+| `vgstation-coders/vgstation13` | `Bleeding-Edge` (по умолчанию) | vgstation; репозиторий существует (проверено по API 2026-12-08, pushed 2026-12-07) | не скачивалась |
 | `Skyrat-SS13/Skyrat-tg` | — | Skyrat (форк tgstation; минимум BYOND 515.1627 по `__byond_version_compat.dm`) | не скачивалась |
 | `shiptest-ss13/Shiptest` | — | Shiptest (минимум BYOND 515.1644 по `__byond_version_compat.dm`) | не скачивалась |
 
@@ -28,7 +28,7 @@
 | Репозиторий | Язык | Зачем |
 |---|---|---|
 | `OpenDreamProject/OpenDream` | C# | open-source реализация DM-рантайма. Полезно для понимания поведения, но не SS13 |
-| `SpacemanDMM/SpacemanDMM` | Rust | анализатор и language server для DM. Полезно для линтинга |
+| `SpaceManiac/SpacemanDMM` | Rust | анализатор и language server для DM. Полезно для линтинга |
 | `spacestation13/DMByExample` (зеркало в `docs/external/dmbyexample/`) | Markdown | примеры языка, MIT |
 | `tgstation/tgstation` guides (зеркало в `docs/external/tgstation-guides/`) | Markdown | правила tgstation, AGPL-3.0 |
 

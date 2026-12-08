@@ -105,8 +105,8 @@ tgstation. Список остальных кодбаз — в `docs/09-codebase
 
 ## Версии BYOND
 
-- **Минимум для tgstation:** 516.1659. Сборка 516.1660 заблокирована `#error` из-за бага `(x in vars)`
-  (`code/__byond_version_compat.dm`). См. `docs/03-ss13-architecture.md`.
+- **Минимум для tgstation:** 516.1659. Сборка 516.1660 заблокирована `#error`
+  (`code/__byond_version_compat.dm`); по заметкам 516 это регрессия `(var in vars)`, исправленная в 516.1661. См. `docs/03-ss13-architecture.md`.
 - **Минимум для других кодбаз** (`docs/10-codebase-differences.md`, `docs/09-codebase-index.md`): BeeStation 516.1666, Paradise 516.1674. Baystation12 не закрепляет версию (заготовка `DM_VERSION < 517`). Skyrat 515.1627, Shiptest 515.1644, ss220 Paradise 516.1674 — по их `__byond_version_compat.dm` (проверено по GitHub API 2026-12-08, код не скачивался).
 - **515** — указатели, `::`, `nameof()`, `__TYPE__`/`__PROC__`, `call_ext`/Byondapi.
 - **516** — векторы, pixloc, `alist()`, `caller`/`callee`, `astype()`, WebView2 в клиенте.
@@ -144,7 +144,7 @@ tgstation. Список остальных кодбаз — в `docs/09-codebase
 | BeeStation (вики) | https://wiki.beestation13.com/ |
 | DM by Example | https://spacestation13.github.io/DMByExample/ |
 | OpenDream (DM в C#, не SS13) | https://github.com/OpenDreamProject/OpenDream |
-| SpacemanDMM (анализатор DM) | https://github.com/SpacemanDMM/SpacemanDMM |
+| SpacemanDMM (анализатор DM) | https://github.com/SpaceManiac/SpacemanDMM |
 
 ## Правила вклада
 

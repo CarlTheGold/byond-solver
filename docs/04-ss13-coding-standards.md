@@ -94,7 +94,7 @@ Paradise переименовал хук `attackby` в `attack_by`, Baystation12
   `New()` для каждого атома. `/atom/New` (`code/game/atom/atoms_initializing_EXPENSIVE.dm:65`) передаёт работу в `SSatoms.InitAtom`:
   во время загрузки атомы ставятся в очередь, а `Initialize` вызывается после загрузки карты. Поэтому тяжёлую работу
   переносите в `Initialize`, а не в `New`.
-- **`Initialize` возвращает init hint**: `INITIALIZE_HINT_NORMAL` (0), `INITIALIZE_HINT_LATELOAD` (1), `INITIALIZE_HINT_QDEL` (2)
+- **`Initialize` возвращает init hint**: `INITIALIZE_HINT_NORMAL` (0), `INITIALIZE_HINT_LATELOAD` (1), `INITIALIZE_HINT_QDEL` (2). В Baystation12 значения другие (1/2/3), см. `docs/10`.
   (`code/__DEFINES/subsystems.dm`).
 - Не конвертируйте старый `New` в `Initialize` без причины, если вы не меняете этот код. Изменения в родительских вызовах
   могут вызвать баги, которые трудно найти (`STANDARDS.md`, абзац после заголовка).
@@ -128,7 +128,7 @@ Paradise переименовал хук `attackby` в `attack_by`, Baystation12
 
 ## 10. UI
 
-Источник: `STANDARDS.md`, «User Interfaces»; `tgui/*.md`.
+Источник: `docs/external/tgstation-guides/guides/STANDARDS.md`, раздел «User Interfaces» (правило: новые UI игрока — на TGUI, кроме критичных: чат, кнопка observe, stat panel, поле ввода чата). Документация TGUI — `docs/external/tgstation-guides/tgui/`.
 
 - Все новые игровые интерфейсы — на **TGUI**. Исключения — критичные интерфейсы (чат, stat panel, кнопка observe, поле ввода чата),
   которые должны работать без TGUI.

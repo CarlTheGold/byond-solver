@@ -151,7 +151,7 @@ These are the procs that player input reaches. Signatures are from tgstation mas
 Return conventions seen in the code:
 
 - `examine(mob/user)` starts with `. = list()` or `. = ..()` and appends strings.
-- `Initialize` returns an init hint: `INITIALIZE_HINT_NORMAL` (0), `INITIALIZE_HINT_LATELOAD` (1), `INITIALIZE_HINT_QDEL` (2) (`code/__DEFINES/subsystems.dm`).
+- `Initialize` returns an init hint: `INITIALIZE_HINT_NORMAL` (0), `INITIALIZE_HINT_LATELOAD` (1), `INITIALIZE_HINT_QDEL` (2) (`code/__DEFINES/subsystems.dm`). В Baystation12 значения 1/2/3 (`__defines/__initialization.dm`), см. `docs/10`.
 - `Destroy` may return `QDEL_HINT_*` values such as `QDEL_HINT_LETMELIVE` (1) (`code/__DEFINES/qdel.dm`).
 - `SHOULD_CALL_PARENT(TRUE)` is a SpacemanDMM annotation for the linter. It does not change behavior.
 

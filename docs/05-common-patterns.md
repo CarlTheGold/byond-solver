@@ -62,7 +62,7 @@
 - В `Initialize` вызывайте `. = ..()` первым. В `Destroy` — `return ..()` последним.
 - Всё, что вы добавили в глобальные списки или подсистемы, убирайте в `Destroy`.
 - Новые атомы: `Initialize`, а не `New`.
-- Возвращаемое значение `Initialize` — init hint (`INITIALIZE_HINT_*`, `code/__DEFINES/subsystems.dm`).
+- Возвращаемое значение `Initialize` — init hint (`INITIALIZE_HINT_*`, `code/__DEFINES/subsystems.dm`). Значения 0/1/2 — tgstation и Paradise; в Baystation12 1/2/3 (`docs/10`).
 
 ## 3. Атака рукой, предметом, паттерн «родитель первый»
 

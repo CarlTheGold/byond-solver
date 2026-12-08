@@ -186,7 +186,7 @@ Use `#define` for constants in SS13 code. `var/const/name = value` also exists i
 | `>>` | Input: `x >> "prompt"` |
 | `&` | Pointer creation (515+): `&x` |
 | `*` | Pointer dereference (515+): `*ptr` |
-| `::` | Compile-time evaluation (515+) |
+| `::` | Scope operator (515+): `::A` = `global.A`; `A::B` — static var или начальное значение var (`initial(A:B)`); `A::B()` — ссылка на proc типа `A` (A — константный тип); `parent_type::var` в объявлении. Справка BYOND, info 59 |
 
 ### String interpolation
 

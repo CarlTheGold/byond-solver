@@ -253,8 +253,9 @@ emissive_blocker.render_source = "\ref[src]"
 
 - В tgstation, Paradise, Baystation12 не используется (grep: 0 файлов). **[grep]**
 - В BeeStation объявлен как ловушка (`code/__DEFINES/client_eye.dm:49`). **[код BeeStation]**
-- Заметки 516.1657 упоминают `EDGE_PERSPECTIVE`; подробности не сохранены. **[notes 516, не проверено]**
-- Вывод: использовать `EYE_PERSPECTIVE`.
+- Справка BYOND (`client.perspective`, конспект `docs/12`, раздел «Client: переменные»): `EDGE_PERSPECTIVE` ограничивает прокрутку границами карты `1,1..world.maxx,world.maxy` и не держит моба в центре у края. `EYE_PERSPECTIVE` меняет расчёт видимости с позиции моба на позицию глаза. **[справка]**
+- Заметки 516.1657 упоминают `EDGE_PERSPECTIVE`; подробности в заметках не сохранены. **[notes 516, не проверено]**
+- Вывод: для рендера и HUD использовать `EYE_PERSPECTIVE` (как в наших рекомендациях); `EDGE_PERSPECTIVE` — только если нужны границы карты, и помнить, что моб не центрируется у края.
 
 ### 7.3. `client.color`
 
@@ -347,7 +348,7 @@ Readme перечисляет ещё: «Texture Atlas» (повреждение 
 - Страницы переменных `render_target`, `render_source`, `plane`, `vis_contents`, `appearance_flags` в `info.html` — не открыты; сведения взяты из `contents.html`, readme и постов.
 - Генераторы и частицы — только начало раздела.
 - Точный код матриц в `post/2889670` — не переписан.
-- `EDGE_PERSPECTIVE` в 516.1657 — детали не сохранены.
+- `EDGE_PERSPECTIVE`: семантика взята из справки (`client.perspective`); заметки 516.1657 по нему не сверены.
 - Readme tg, пункты 6–8 и 10 (Texture Atlas, DirectX 9 и т.п.) — не проверены по актуальным заметкам.
 - Баги рендера из трекера (`docs/07`, раздел 5) не сверены построчно.
 

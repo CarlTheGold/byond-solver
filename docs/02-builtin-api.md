@@ -294,10 +294,13 @@ These are available everywhere without qualification.
 | Proc | Description |
 |------|-------------|
 | `step(atom, dir)` | Move atom one step in dir |
-| `step_towards(atom, target)` | Move atom toward target |
-| `step_away(atom, target)` | Move atom away from target |
-| `walk(atom, target, delay)` | Walk toward target (async) |
-| `walk_to(atom, target, delay)` | Walk to target (async) |
+| `step_towards(atom, target, speed)` | Сдвиг в пикселях к цели (1/0). `speed=0` → `step_size` |
+| `step_away(atom, target, max=5, speed=0)` | Сдвиг от цели, если дальше `max` шагов |
+| `walk(atom, dir, lag=0, speed=0)` / `walk(atom, vector, lag=0)` | Непрерывное движение в направлении; `walk(atom, 0)` останавливает. Возвращает сразу, идёт в фоне |
+| `walk_towards(atom, trg, lag=0, speed=0)` | Непрерывное движение к цели (фон) |
+| `walk_away(atom, trg, max=5, lag=0, speed=0)` | Непрерывное движение от цели (фон) |
+| `walk_rand(atom, lag=0, speed=0)` | Случайное движение (фон) |
+| `walk_to(atom, trg, min=0, lag=0, speed=0)` | Непрерывное движение к цели с обходом препятствий (фон); не двигается, если ближе `min` или дальше 2×`world.view` |
 | `get_step(atom, dir)` | Get turf one step in dir |
 | `get_steps_to(atom, target)` | Get full path (515+) |
 | `get_dist(atom1, atom2)` | Distance in tiles (max по x, y, z; диагонали и z-переходы учитываются, препятствия — нет). `-1`, если это один и тот же объект; `infinity`, если хотя бы один вне карты. До 515 значения больше 127 не возвращались. Для пикселей — `bounds_dist()` |
@@ -408,7 +411,10 @@ These are available everywhere without qualification.
 
 | Proc | Description |
 |------|-------------|
-| `winget(client, control, param)` | Query client UI state |
+| `winget(client, control, param)` | Query client UI state. Спит вызывающую процедуру; `control` — `"win.ctrl"`, `":map"` (по типу), `"win.*"` (все), список через `;`. Результат — `params2list()` при списке |
+| `winexists(client, control)` | Тип контрола (`""` если нет). Спит процедуру |
+| `winclone(client, window, clone)` | Клон окна/панели/меню из skin-файла; клон виден только этому игроку, по умолчанию невидим. Удалить: `winset(client, clone, "parent=none")` |
+| `winshow(client, window, show=1)` | То же, что `is-visible` через `winset()` |
 | `winset(client, control, params)` | Set client UI state |
 | `animate(atom, ...)` | Animate atom properties |
 | `flick(icon_state, atom)` | Flick icon animation |
@@ -437,7 +443,13 @@ These are available everywhere without qualification.
 | `values_sum(list)` | Sum of values (516+) |
 | `values_product(list)` | Product of values (516+) |
 | `values_dot(list1, list2)` | Dot product (516+) |
-| `values_cut_over(list)` | Cut overlapping values (516+) |
+| `values_cut_over(alist, max, inclusive=0)` | Удаляет элементы со значением больше `max` (или равным, если `inclusive`); не-числа и NaN тоже удаляются (516+) |
+| `values_cut_under(alist, min, inclusive=0)` | Удаляет элементы со значением меньше `min` (516+) |
+| `turn(dir, angle)` / `turn(icon, angle)` / `turn(matrix, angle)` / `turn(vector, angle)` / `turn(vector, vector)` | Поворот направления (кратно 45°, против часовой), иконки (по часовой), матрицы, вектора (2D или вокруг вектора B) |
+| `typesof(type, ...)` | Список типа и всех его потомков; работает и с процедурами/вербами |
+| `text2path(text)` | Текст → путь типа или `null` |
+| `text2ascii(text, pos=1)` | Код первого символа по **байтовой** позиции (`*_char()` варианты — по символам) |
+| `try` / `catch(var/e)` / `throw value` | Обработка исключений: `throw` передаёт значение в `catch`; без try — в `world.Error()`. `EXCEPTION(msg)` создаёт `/exception` с `file`/`line` |
 
 ## Direction Constants
 

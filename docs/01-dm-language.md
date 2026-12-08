@@ -105,7 +105,7 @@ var/i = 5, j = 10        // multiple on one line (rare in SS13)
 
 ### Scope
 
-- **Global vars** — declared at top level (outside any object) and visible everywhere. In SS13 they are wrapped in macros: `GLOBAL_VAR_INIT(name, value)` / `GLOBAL_VAR(name)` and accessed as `GLOB.name` (tgstation, see `docs/04`).
+- **Global vars** — declared at top level (outside any object) and visible everywhere. In SS13 they are wrapped in macros: `GLOBAL_VAR_INIT(name, value)` / `GLOBAL_VAR(name)` and accessed as `GLOB.name` (tgstation, see `docs/04-ss13-coding-standards.md`).
 - **Type-shared vars (`var/global/...`, `var/static/...`)** — a var inside a type that exists once for all instances of that type. Not a global scope. Within a type, `static` is preferred (tgstation STYLE.md).
 - **Object vars** — declared inside an object definition. Accessed via `src.var` or just `var` within the object's procs.
 - **Local vars** — declared inside a proc. `var/x = 5` or just `x = 5` (implicit).
@@ -514,7 +514,7 @@ mob << icon('icon.dmi')
 2. **Indentation** — spaces instead of tabs cause compile errors.
 3. **`src.` prefix** — not needed within an object's own procs. `src.var` and `var` are the same.
 4. **`usr` is null** — when a proc is called by the game (not a player), `usr` is null. Always check.
-5. **`..()` placement** — depends on the proc. In SS13 the rule is: `Destroy()` ends with `return ..()`; `Initialize()` calls `..()` first (see `docs/03`, `docs/05`). Do not copy the `New()`/`Del()` rule from old guides.
+5. **`..()` placement** — depends on the proc. In SS13 the rule is: `Destroy()` ends with `return ..()`; `Initialize()` calls `..()` first (see `docs/03-ss13-architecture.md`, `docs/05-common-patterns.md`). Do not copy the `New()`/`Del()` rule from old guides.
 6. **List indexing** — DM lists are **1-indexed**, not 0-indexed.
 7. **`in` operator** — `x in list` checks membership. `x in world` checks if x is in world.contents.
 8. **String escapes** — `\n` newline, `\t` tab, `\\` backslash, `\"` quote.

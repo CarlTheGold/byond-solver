@@ -16,14 +16,15 @@
 6. `docs/05-common-patterns.md` — типовые шаблоны (Initialize, Destroy, TGUI, таймеры, списки).
 7. `docs/06-troubleshooting.md` — ошибки рантайма, harddel, сигналы, компиляция, UI.
 8. `docs/07-patches-and-versions.md` — **что изменилось в 515/516**, что исправлено, какие баги открыты.
-   Если старый гайд противоречит этому файлу, верьте `docs/07`.
+   Если старый гайд противоречит этому файлу, верьте `docs/07-patches-and-versions.md`.
 9. `docs/08-forum-solutions.md` — форумные треды с решениями и багами, со статусом проверки.
-10. `docs/generated/` — майнинг реального кода tgstation: сигнатуры, примеры, частоты.
+10. `docs/generated/` — майнинг четырёх кодбаз SS13: сигнатуры, примеры, частоты.
 11. `docs/09-codebase-index.md` — какие кодбазы SS13 существуют и как их скачать.
-12. `parser/README.md` — как запускать парсер из bash.
+12. `docs/10-codebase-differences.md` — **чем отличаются кодбазы** (хуки, сигналы, UI). Перед переносом шаблона проверьте здесь.
+13. `parser/README.md` — как запускать парсер из bash.
 
 Главное правило: **сначала проверяйте по коду**. Для SS13-кода — `docs/generated/` и `grep`
-по кодбазе, для версии BYOND — `docs/07` и номер сборки.
+по кодбазе, для версии BYOND — `docs/07-patches-and-versions.md` и номер сборки.
 
 ## Структура
 
@@ -41,13 +42,13 @@ byond-solver/
 │   ├── 07-patches-and-versions.md    # версии 515/516, ломающие изменения, фиксы, баги
 │   ├── 08-forum-solutions.md         # индекс форумных решений
 │   ├── 09-codebase-index.md          # кодбазы SS13 и их состояние в репозитории
-│   ├── generated/                    # майнинг tgstation (создаётся tools/mine_ss13.py)
+│   ├── 10-codebase-differences.md    # различия кодбаз: хуки, сигналы, UI, версии BYOND
+│   ├── generated/                    # майнинг кодбаз (tools/mine_ss13.py)
 │   │   ├── README.md                 # индекс майнинга и как его обновить
-│   │   ├── tgstation-subsystems.md   # все SUBSYSTEM_DEF (141)
-│   │   ├── tgstation-signals.md      # все COMSIG_* с числом использований
-│   │   ├── tgstation-core-procs.md   # сигнатуры и примеры для core-proc
-│   │   ├── tgstation-idioms.md       # частоты макросов и устаревших форм
-│   │   └── tgstation-examples.md     # 20 curated-примеров типовых задач
+│   │   ├── tgstation-*.md            # 5 файлов: subsystems, signals, core-procs, idioms, examples
+│   │   ├── beestation-*.md           # 4 файла (без examples)
+│   │   ├── paradise-*.md             # 4 файла (без examples)
+│   │   └── baystation12-*.md         # 4 файла (без examples)
 │   └── external/                     # зеркала внешних документов (с лицензиями)
 │       ├── dmbyexample/              # DM by Example (MIT)
 │       └── tgstation-guides/         # гайды tgstation (AGPL-3.0)
@@ -93,21 +94,25 @@ python3 tools/fetch_ss13.py tgstation/tgstation
 python3 tools/mine_ss13.py ~/.cache/ss13/tgstation__tgstation__master --name tgstation
 ```
 
-Сейчас майнится только tgstation (master, sha `56281fc`, 7513 `.dm`-файлов). Список других
-активных DM-кодбаз (Paradise, Baystation12, Aurora, BeeStation, vgstation, Skyrat, Shiptest) —
-в `docs/09-codebase-index.md`. Их майнинг не запускался.
+Сейчас промайнены четыре кодбазы: tgstation (master, `56281fc`), BeeStation-Hornet (master, `149c029`),
+Paradise (master, `ae6a6bf`) и Baystation12 (dev, `c995761`). Примеры `*-examples.md` есть только для
+tgstation. Список остальных кодбаз — в `docs/09-codebase-index.md`.
+
+Чем кодбазы отличаются (например, в Baystation12 нет `COMSIG_*` и TGUI, в Paradise хук называется
+`attack_by`) — в `docs/10-codebase-differences.md`.
 
 ## Версии BYOND
 
-- **Текущая сборка для tgstation:** 516, минимум build 1659. Сборка 1660 не компилируется
-  (`#error` в `code/__byond_version_compat.dm`). См. `docs/03`.
+- **Минимум для tgstation:** 516.1659. Сборка 516.1660 заблокирована `#error` из-за бага `(x in vars)`
+  (`code/__byond_version_compat.dm`). См. `docs/03-ss13-architecture.md`.
+- **Минимум для других кодбаз** (`docs/10-codebase-differences.md`): BeeStation 516.1666, Paradise 516.1674. Baystation12 не закрепляет версию (заготовка `DM_VERSION < 517`).
 - **515** — указатели, `::`, `nameof()`, `__TYPE__`/`__PROC__`, `call_ext`/Byondapi.
 - **516** — векторы, pixloc, `alist()`, `caller`/`callee`, `astype()`, WebView2 в клиенте.
-- Полный список ломающих изменений, фиксов и открытых багов — `docs/07`.
+- Полный список ломающих изменений, фиксов и открытых багов — `docs/07-patches-and-versions.md`.
 
 Самое важное, что противоречит старым гайдам: `call()` → `call_ext()`; `splittext` не обрезает;
 `time2text(0)` возвращает не текущее время (используйте `null`); `text2num` не парсит NaN;
-`render_source` якорится к левому нижнему углу. Подробнее — `docs/07` и раздел 6 там же.
+`render_source` якорится к левому нижнему углу. Подробнее — `docs/07-patches-and-versions.md` и раздел 6 там же.
 
 ## Ключевые факты
 
@@ -116,7 +121,7 @@ python3 tools/mine_ss13.py ~/.cache/ss13/tgstation__tgstation__master --name tgs
 | Язык | DM (Dream Maker), объектный, единичное наследование, пути типов вида `/obj/machinery/apc` |
 | Движок | BYOND — клиент-серверный: Dream Seeker (клиент), Dream Daemon (сервер), Dream Maker (компилятор) |
 | Сервер | авторитетен: клиент шлёт ввод, сервер решает, что происходит |
-| Отступы | **только табы** (правило стиля SS13, `docs/04`); парсер выдаёт предупреждение на пробельный отступ |
+| Отступы | **только табы** (правило стиля SS13, `docs/04-ss13-coding-standards.md`); парсер выдаёт предупреждение на пробельный отступ |
 | Конкурентность | кооперативная: `spawn`, `sleep`, `addtimer`; потоков нет |
 | Память | счётчик ссылок, циклы не собираются; в SS13 удаляют через `qdel()` (очередь GC), а не `del` |
 | Инициализация в SS13 | `Initialize(mapload, ...)`, а не `New()` |
@@ -142,7 +147,7 @@ python3 tools/mine_ss13.py ~/.cache/ss13/tgstation__tgstation__master --name tgs
 ## Правила вклада
 
 - Факты сверяйте с первоисточником: справкой BYOND, заметками о версии, кодом кодбазы.
-- Если факт проверен только по сниппету поиска, пометьте это (как в `docs/08`).
+- Если факт проверен только по сниппету поиска, пометьте это (как в `docs/08-forum-solutions.md`).
 - Не копируйте большие куски чужого кода. Для tgstation используйте майнинг, для
   DMByExample и гайдов — зеркала в `docs/external/` с сохранением лицензий.
 - Числа в `docs/generated/` не правьте вручную: перегенерируйте `tools/mine_ss13.py`.

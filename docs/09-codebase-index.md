@@ -7,15 +7,15 @@
 
 | Репозиторий | Ветка | Заметка | Статус в репозитории |
 |---|---|---|---|
-| `tgstation/tgstation` | master | основной код, /tg/station | **майнится**, см. `docs/generated/` (sha 56281fc) |
-| `ParadiseSS13/Paradise` | master | Paradise | не майнилось |
-| `Baystation12/Baystation12` | dev | Baystation 12 | не майнилось |
-| `Aurorastation/Aurora.3` | master | Aurora | не майнилось |
-| `ss220-space/Paradise` | master220 | форк Paradise | не майнилось |
-| `BeeStation/BeeStation-Hornet` | — | BeeStation | не майнилось (ветка по умолчанию не проверена) |
-| `vgstation-coders/vgstation13` | — | vgstation | не майнилось (имя проверено по API) |
-| `Skyrat-SS13/Skyrat-tg` | — | Skyrat (форк tgstation) | не майнилось |
-| `shiptest-ss13/Shiptest` | — | Shiptest | не майнилось |
+| `tgstation/tgstation` | master | основной код, /tg/station | **майнится**, `docs/generated/tgstation-*` (sha 56281fc) |
+| `ParadiseSS13/Paradise` | master | Paradise (требует BYOND 516.1674+) | **майнится**, `docs/generated/paradise-*` (sha ae6a6bf) |
+| `Baystation12/Baystation12` | dev | Baystation 12 (NanoUI, без компонентов и COMSIG) | **майнится**, `docs/generated/baystation12-*` (sha c995761) |
+| `Aurorastation/Aurora.3` | master | Aurora | не скачивалась |
+| `ss220-space/Paradise` | master220 | форк Paradise | не скачивалась |
+| `BeeStation/BeeStation-Hornet` | master | BeeStation (требует BYOND 516.1666+) | **майнится**, `docs/generated/beestation-*` (sha 149c029) |
+| `vgstation-coders/vgstation13` | — | vgstation | не скачивалась (имя проверено по API) |
+| `Skyrat-SS13/Skyrat-tg` | — | Skyrat (форк tgstation) | не скачивалась |
+| `shiptest-ss13/Shiptest` | — | Shiptest | не скачивалась |
 
 Имена, которые не подтвердились через API: `BeeStation-Hornet/BeeStation-Hornet`,
 `ParadiseSS13/Paradise-Legacy`, `Cruor/ss13`. Не используйте их.
@@ -64,13 +64,15 @@ python3 parser/analyze.py subtypes ~/.cache/ss13/tgstation__tgstation__master/co
 - `_maps/` — карты (`.dmm`) и часть DM-кода карт (например, `_basemap.dm`). `parser/analyze.py` по умолчанию обходит всё дерево, поэтому для кода SS13 указывайте `code/`.
 - `tgstation.dme` — список файлов для компиляции (в корне). В `code/` есть `_compile_options.dm` с опциями сборки, включая закомментированный `REFERENCE_TRACKING_STANDARD`.
 - `SpacemanDMM.toml` — конфиг анализатора SpacemanDMM (см. раздел 2).
-- `dependencies.sh`, `dreamluau.dll`, `rust_g.dll`, `navmap_pathfinder.dll` — внешние библиотеки, которые подключаются через Byondapi/`call_ext` (см. `docs/07`).
+- `dependencies.sh`, `dreamluau.dll`, `rust_g.dll`, `navmap_pathfinder.dll` — внешние библиотеки, которые подключаются через Byondapi/`call_ext` (см. `docs/07-patches-and-versions.md`).
 
 Порядок чтения: `docs/03-ss13-architecture.md`, затем `docs/generated/`.
 
 ## 6. Что ещё не сделано
 
-- Майнинг Paradise, Baystation12, Aurora, BeeStation, vgstation, Skyrat, Shiptest.
-  Инструменты для этого уже есть (`fetch_ss13.py`, `mine_ss13.py`). Нужен запуск и проверка выхода.
+- Майнинг Aurora, vgstation, Skyrat, Shiptest. Инструменты для этого есть (`fetch_ss13.py`, `mine_ss13.py`).
+- Примеры `*-examples.md` есть только для tgstation: список `CURATED` в `tools/mine_ss13.py` привязан к строкам
+  tgstation. Для других кодбаз примеры не генерируются, потому что совпадения по строке в другом дереве
+  оказались ложными (см. `docs/10-codebase-differences.md`).
 - Если кодбаза другая, сборка может не скомпилироваться на текущем BYOND. Проверяйте
   `__byond_version_compat.dm` или аналог.

@@ -209,7 +209,7 @@ def _bracket_depth(text: str) -> int:
         - bare.count(")") - bare.count("]") - bare.count("}")
 
 
-_MAX_JOIN_LINES = 3000  # safety valve against unbalanced brackets; big list literals in tgstation run 400+ lines
+_MAX_JOIN_LINES = 3000  # safety valve against unbalanced brackets; on tgstation 60 -> many issues, 400 -> 342 issues, 3000 -> 13
 
 
 def logical_lines(clean: str) -> List[Tuple[int, str, str]]:

@@ -3,8 +3,9 @@
 **Первоисточник:** официальные руководства /tg/station (AGPL-3.0), зеркало в
 `docs/external/tgstation-guides/` (`guides/STANDARDS.md`, `guides/STYLE.md`, `CONTRIBUTING.md`,
 `tgui/*.md`). Этот файл — краткая сводка. Если сводка и руководство расходятся, прав
-руководство (текущий master). BeeStation, Paradise и другие форки в основном следуют тем же
-правилам, но проверяйте конкретный проект.
+руководство (текущий master). Форки могут отличаться и в API, и в системах: BeeStation близок к tgstation,
+Paradise переименовал хук `attackby` в `attack_by`, Baystation12 не использует компоненты, сигналы `COMSIG_*` и TGUI.
+См. `docs/10-codebase-differences.md`. Проверяйте конкретный проект.
 
 Ниже у каждого правила указан раздел источника. Примеры кода — из тех же руководств, если не сказано иное.
 
@@ -74,7 +75,7 @@
 - **Именованные аргументы**, если смысл не очевиден (`STYLE.md`, «Prefer named arguments»).
 - **Макросы вместо магических чисел и строк.** Например, `#define STATE_ON 2` вместо `if(state == 2)` (`STYLE.md`, «No magic numbers or strings»).
 - **Ассоциативные списки с ключами-строками в кавычках:** `list("a" = "b")`, а не `list(a = "b")` (`STYLE.md`, «Use»).
-- **Глобальные списки и переменные:** `GLOBAL_LIST_*`, `GLOBAL_VAR_*`, доступ через `GLOB.` (см. `docs/03`, раздел 9).
+- **Глобальные списки и переменные:** `GLOBAL_LIST_*`, `GLOBAL_VAR_*`, доступ через `GLOB.` (см. `docs/03-ss13-architecture.md`, раздел 9).
 
 ## 6. Процедуры
 
@@ -89,8 +90,10 @@
 
 Источники: `STANDARDS.md`, «Prefer Initialize() over New() for atoms», `STYLE.md`.
 
-- Для атомов (`/atom` и потомки) используйте `Initialize(mapload, ...)`, а не `New()`. `New()` вызывается для всех атомов
-  при загрузке карты и не управляется подсистемами.
+- Для атомов (`/atom` и потомки) используйте `Initialize(mapload, ...)`, а не `New()`. При загрузке карты BYOND вызывает
+  `New()` для каждого атома. `/atom/New` (`code/game/atom/atoms_initializing_EXPENSIVE.dm:65`) передаёт работу в `SSatoms.InitAtom`:
+  во время загрузки атомы ставятся в очередь, а `Initialize` вызывается после загрузки карты. Поэтому тяжёлую работу
+  переносите в `Initialize`, а не в `New`.
 - **`Initialize` возвращает init hint**: `INITIALIZE_HINT_NORMAL` (0), `INITIALIZE_HINT_LATELOAD` (1), `INITIALIZE_HINT_QDEL` (2)
   (`code/__DEFINES/subsystems.dm`).
 - Не конвертируйте старый `New` в `Initialize` без причины, если вы не меняете этот код. Изменения в родительских вызовах

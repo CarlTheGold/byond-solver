@@ -238,4 +238,4 @@ For exact names, use `grep -rn "proc/" code/game/atoms/...` or `parser/analyze.p
 
 ## 11. Mapping
 
-Maps are `.dmm` files; the tgstation build loads map templates via `SSmapping`. Map editing tools: StrongDMM and SpacemanDMM (see `docs/09-codebases-and-tools.md`).
+Maps are `.dmm` files; the tgstation build loads map templates via `SSmapping`. Map editing tools: StrongDMM and SpacemanDMM (see `docs/09-codebase-index.md`).

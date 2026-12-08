@@ -67,19 +67,23 @@ tgstation занимает около 8 секунд, повторные — о�
 
 ## Известные ограничения
 
-- На tgstation (7513 файлов) остаётся 13 строк с проблемами разбора (из них: 3 строки с отступом
-  пробелами в исходнике, `rust_g.dm`, `_dreamluau.dm`; 8 строк продолжения `list(...)`, которые
-  не склеились с выражением, например `sheet_types.dm:304`, `reader.dm:802-807`; 2 строки
-  абсолютных путей в многострочных списках, `uplink_kits.dm:315`, `waystation.dm:42`).
-  Они не портят индекс типов, proc и переменных: на них теряется только одна строка.
+- На tgstation (7513 файлов) остаётся 13 строк с проблемами разбора (получено через `dm_parser.parse_file` по всем `.dm`):
+  - 3 строки с отступом пробелами: `__DEFINES/rust_g.dm:19`, `__HELPERS/_dreamluau.dm:2,4`;
+  - 8 строк, которые не склеились с предыдущим выражением: `))`, `)`, `.[key] = ...` в
+    `stacks/sheets/leather.dm:291`, `sheet_types.dm:159,304,473`, `mapping/reader.dm:802,804,807`;
+    строка `"5.11.0"` в `tgs/v5/__interop_version.dm:1`;
+  - 2 строки абсолютных путей в многострочных списках: `uplink_kits.dm:315`, `waystation.dm:42`.
+  Эти строки не разобраны, поэтому в их окрестности могут быть пропущены элементы. В tgstation
+  это не проверялось построчно; для нужного файла сверяйте `grep`.
+- Порог склейки `_MAX_JOIN_LINES = 3000` (`dm_parser.py`). Измерено на tgstation: 60 — много
+  проблем (обрывались `GLOBAL_LIST_INIT` длиной 55–130 строк), 400 — 342 проблемы, 3000 — 13.
 - `summary` печатает `SUBSYSTEM_DEF blocks: 97` — это точное совпадение имени макроса. Вместе
   с `PROCESSING_SUBSYSTEM_DEF`, `TIMER_SUBSYSTEM_DEF`, `VERB_MANAGER_SUBSYSTEM_DEF` получается 141,
   столько же, сколько находит `tools/mine_ss13.py`.
 - Макросы вида `#define FOO(x) ...` не раскрываются. Тело proc берётся как есть.
 - Ветки `#ifdef`/`#ifndef` индексируются все; поле `cond` в результатах показывает условие.
-- Предохранитель `_MAX_JOIN_LINES = 3000` ограничивает склейку строк при незакрытых скобках.
-  Большие литералы `GLOBAL_LIST_INIT` в tgstation занимают более 400 строк, поэтому порог
-  выставлен заведомо выше.
+- `var/protected = FALSE` и подобные имена, совпадающие с модификатором, разбираются как имя
+  переменной (фикс `_add_var`, тест в `test_dm_parser.py`).
 
 ## Использование из Python
 
@@ -89,8 +93,16 @@ sys.path.insert(0, "parser")
 import analyze
 
 idx = analyze.Index("/path/to/code", keep_bodies=True, use_cache=True)
-# дальше — методы объекта Index, см. analyze.py
+
+idx.find_proc("Initialize")                          # все определения proc с таким именем
+idx.resolve("/obj/machinery/apc/high_capacity", "Initialize")  # цепочка наследования, самый конкретный первым
+idx.effective_vars("/obj/machinery/apc")            # (owner, name, value, file, line), потомок первым
+idx.subtypes("/obj/machinery/apc", direct=True)     # прямые подтипы
 ```
+
+Методы: `find_proc`, `resolve`, `effective_vars`, `subtypes`, а также поля `types`, `procs`,
+`vars`, `defines`, `macros`, `issues`, `failed`. У определений proc (`ProcDef`) и переменных (`VarDef`) есть поля `file` и `line`.
+`procs` — словарь по типу, а не список.
 
 Для разбора одного файла достаточно `dm_parser.parse_file(path)`, который возвращает
 `ParseResult` с полями `types`, `vars`, `overrides`, `procs`, `defines`, `macros`, `includes`, `issues`.

@@ -282,7 +282,7 @@ These are available everywhere without qualification.
 | `new Type(loc, ...)` | Create instance of Type at loc |
 | `locate(Type)` | Find an instance of Type |
 | `locate(x, y, z)` | Find turf at coordinates |
-| `locate(Type, loc)` | Find Type in loc's contents |
+| `locate(Type) in Container` | Find Type in Container's contents (справка: `locate(Type) in Container`, по умолчанию `world`). Первый найденный |
 | `locate(tag)` | Find object by tag |
 | `istype(x, Type)` | Check if x is Type or subclass |
 | `astype(x, Type)` | Return x if Type, else null (516+) |
@@ -300,7 +300,7 @@ These are available everywhere without qualification.
 | `walk_to(atom, target, delay)` | Walk to target (async) |
 | `get_step(atom, dir)` | Get turf one step in dir |
 | `get_steps_to(atom, target)` | Get full path (515+) |
-| `get_dist(atom1, atom2)` | Distance between atoms |
+| `get_dist(atom1, atom2)` | Distance in tiles (max по x, y, z; диагонали и z-переходы учитываются, препятствия — нет). `-1`, если это один и тот же объект; `infinity`, если хотя бы один вне карты. До 515 значения больше 127 не возвращались. Для пикселей — `bounds_dist()` |
 | `get_dir(atom1, atom2)` | Direction from atom1 to atom2 |
 | `get_angle(atom1, atom2)` | Angle between atoms |
 
@@ -334,7 +334,7 @@ These are available everywhere without qualification.
 | `jointext(list, delimiter)` | Join list to text |
 | `num2text(num)` | Number to text |
 | `text2num(text)` | Text to number |
-| `md5(text)` | MD5 hash |
+| `md5(text)` / `md5(file("path"))` | MD5 hash. Для внешнего файла передавать `file()`, иначе хешируется само имя. Для кэша — `md5('name')`. Не text/file → `null` |
 | `url_encode(text)` | URL encode |
 | `url_decode(text)` | URL decode |
 | `html_encode(text)` | HTML encode |
@@ -348,7 +348,7 @@ These are available everywhere without qualification.
 | `choice()` | Choice dialog |
 | `time2text(time, format)` | Time to text |
 | `text2time(text)` | Text to time |
-| `ftime(file)` | File modification time (515+) |
+| `ftime(file, IsCreationTime)` | Время изменения файла (по умолчанию) или создания (`IsCreationTime=1`) (515+) |
 
 ### Math
 
@@ -358,7 +358,7 @@ These are available everywhere without qualification.
 | `sqrt(num)` | Square root |
 | `sin(num)`, `cos(num)`, `tan(num)` | Trigonometry |
 | `asin`, `acos`, `atan`, `atan2` | Inverse trig |
-| `log(num)` | Natural log |
+| `log(Y)` / `log(X, Y)` | Натуральный логарифм (`log(Y)`) или логарифм по основанию X (`X ** log(X,Y) == Y`) |
 | `exp(num)` | Exponential |
 | `floor(num)` | Floor (515+) |
 | `ceil(num)` | Ceiling (515+) |

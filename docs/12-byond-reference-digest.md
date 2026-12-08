@@ -14,7 +14,8 @@
 | info 51–58 | matrix (ops, procs), mutable_appearance, mob, obj, operators (полный список, `*` / `+` / `/` таблицы) | прочитано, конспект есть |
 | info 59–66 | `::`, `:=`, `.`/`:`, `?.`/`?:`/`?[]`, `in`, пути, `^`/`|`/`~`, перегрузка операторов, pixloc, procs, `..()`, ASSERT/CRASH, abs–arglist (`animate`, `alist`, `alert`) | прочитано, конспект есть |
 | info 67–74 | arglist, named args, astype, block, bound_pixloc, bounds, browse, call/call_ext (строка, Byondapi, await), ceil/floor, ckey, clamp, cmptext, copytext, del, file/fcopy/fdel, filter, findtext, for | прочитано, конспект есть |
-| info 75–117 | остальные встроенные процедуры (`for(list)` и далее, `get_*`, `gradient`, `html_encode`, `icon`, `image`, `length`, `list`, `locate`, `log`, `max`, `matrix`, `nameof`, `new`, `oview`, `output`, `pick`, `prob`, `rand`, `replacetext`, `round`, `sin`, `sleep`, `sorttext`, `spawn`, `splicetext`, `step`, `switch`, `tan`, `text2num`, `throw`, `try`, `turn`, `typesof`, `var`, `view`, `winget`, `winset`…), world, остальные разделы | **не прочитано** |
+| info 75–82 | for (список, числовой, ключ-значение, loop proc), fract, ftime, ftp, generator, get_* (dir, dist, step…), goto, gradient, hascall, hearers, html_*, icon, icon_states, if, image, initial, input, is* (проверки), istype, jointext, json_*, length, lerp, link, list, list2params, load_ext, load_resource, locate, log, lowertext, matrix, max/min, md5, missile, nameof, new, newlist | прочитано, конспект есть |
+| info 83–117 | остальные встроенные процедуры (`oview`, `output`, `pick`, `prob`, `rand`, `replacetext`, `round`, `sin`, `sleep`, `sorttext`, `spawn`, `splicetext`, `step`, `switch`, `tan`, `text2num`, `throw`, `try`, `turn`, `typesof`, `view`, `winget`, `winset`…), world, остальные разделы | **не прочитано** |
 | info 118–120 | world vars (конец), Big icons, Color gradient, Color matrix | прочитано, конспект есть |
 | info 121–123 | Filter effects и далее (фильтры, частицы, генераторы, projection matrix) | **не конспектированы**: читались в предыдущей сессии, но текст сейчас не сохранён, нужно перечитать |
 | info 124–149 | остальные разделы | **не прочитано** |
@@ -396,6 +397,109 @@
 - **`flist(Path)`**: список имён файлов и подкаталогов с суффиксом `/`; путь вида `dir/prefix`, без рекурсии.
 - **`floor`, `ceil`** — см. выше.
 - **`for(Var as Type in List)`**, **`for(Var in Start to End step Step)`**, **`for(Key, Value in AssocList)`**: `Type` — `area`, `turf`, `mob`, `obj` через `|`; по умолчанию фильтр по объявленному типу `Var`. `List` по умолчанию — `world`. `Start to End` включает `End`; шаг по умолчанию 1.
+
+## Циклы, геометрия, генераторы, Get/Is-процедуры, JSON, list, locate, matrix (info 75–82)
+
+**`for` (продолжение).**
+- `for(var/x in list)`: при обходе списка — по **копии** списка (кроме `world`); изменения исходного списка не влияют на текущий цикл. Для изменяемого списка — `for loop proc` (`for(Init, Test, Inc)`), он видит изменения.
+- Объявление переменной внутри `for`: `for(var/client/Player)` — область видимости только в цикле.
+- Типизированная переменная: скрытый `istype()`. Пропускаются `null` и объекты других типов.
+- Числовая форма `for(var/count in 1 to 100)` ≡ `for(Var = Start, Var <= End, Var += Step)`; при отрицательном шаге сравнение `>=`. Конец и шаг вычисляются один раз (`list.len` не перечитывается).
+- Ключ-значение: `for(var/item, price in prices)` — по ассоциативному списку без повторного поиска. Для обычного списка значение всегда `null`. Тип ключа проверяется через `as`.
+- `for loop proc`: `for(Init, Test, Inc)`, любая часть может отсутствовать (без `Test` — бесконечный цикл). Запятые можно заменить точками с запятой. `#pragma syntax C for` включает C-синтаксис, где запятая связывает операторы.
+
+**Геометрия и поиск шага.**
+- `fract(A)`: дробная часть с тем же знаком: `fract(-1.45) = -0.45`. Для pixloc — вектор.
+- `get_dir(Loc1, Loc2)`: ближайшее направление (при почти вертикальном смещении с небольшим отклонением — диагональ).
+- `get_dist(Loc1, Loc2)`: в тайлах, полные шаги (без препятствий, диагонали и переходы по z учитываются), max по x, y, z. `-1`, если объекты одинаковые; `infinity`, если один вне карты. До 515 не возвращал больше 127.
+- `get_step(Ref, Dir)` — турф шага; `get_step_away(Ref, Trg, Max=5)` — шаг от цели, `0` если `Ref` дальше `Max`; `get_step_rand(Ref)` — случайный; `get_step_to(Ref, Trg, Min=0)` — шаг к цели с учётом препятствий, `null` если в пределах `Min` или цель дальше двух `world.view` шагов; `get_step_towards(Ref, Trg)` — шаг по направлению без учёта препятствий (как в справке — «towards»); `get_steps_to(Ref, Trg, Min=0)` — список направлений для `step()`, `null` если пути нет.
+
+**`goto`.** `goto Label` переходит к метке (`End:` на отдельной строке). Справка: использовать осторожно (спагетти-логика); для циклов — `while`/`for` с `break`/`continue`.
+
+**`gradient(...)`.** Цвет (строка `#RRGGBB` или `#RRGGBBAA`) между элементами градиента: `gradient("red", "black", 0.2)` → `#cc0000`. Градиент — список `(позиция, цвет, ..., "loop", space=COLORSPACE_HSL)`; индекс `index=` или последний аргумент. `gradient(list(0.5,"red",0.5,"white","loop"), world.time/100)` — мигание красно-белым. По умолчанию индекс 0…1, можно выйти за пределы.
+
+**`generator(type, A, B, rand)`.**
+- Типы: `num` (число), `vector`, `box` (вектор внутри коробки A…B), `color` (строка или матрица цвета; интерполяция, без раздельной рандомизации компонентов), `circle` (кольцо радиусов A…B, XY), `sphere` (сферическая оболочка, XYZ), `square` (квадраты A·2…B·2, XY), `cube` (кубы).
+- `rand`: `UNIFORM_RAND` (по умолчанию), `NORMAL_RAND` (ближе к середине), `LINEAR_RAND` (пропорционально модулю), `SQUARE_RAND` (пропорционально квадрату).
+- Результат — датум `/generator`, значение получать через `G.Rand()`. Старые сборки до векторов возвращали списки.
+- Используется в клиентских частицах и в коде процедур.
+
+**`hascall(Object, ProcName)`** — 1, если у объекта есть процедура или verb с таким именем.
+
+**`hearers(Depth=world.view, Center=usr)`** — как `viewers()`, но список мобов, которые слышат центр. Непрозрачные объекты блокируют звук так же, как свет.
+
+**`html_decode(text)`** — обратная операция `html_encode()`: `&lt;` → `<`.
+
+**`html_encode(text)`** — экранирует HTML-символы (`<` → `&lt;`, `>` → `&gt;`). Ссылки (URL) сохраняются: их спецсимволы не трогаются. Старые коды форматирования `\red` удаляются. Для игрового ввода в HTML — обязательно.
+
+**`icon(icon, state, dir, frame, moving)`** — то же, что `new/icon()`: создаёт `/icon` из файла или из `/icon`. `state`, `dir`, `frame` ограничивают выборку. `moving` = ненулевое — только состояния движения, `0` — только без движения, `null` (по умолчанию) — все. Поддерживает именованные аргументы.
+
+**`icon_states(Icon, mode=0)`** — список состояний. Для больших иконок при `world.map_format = TILED_ICON_MAP` `mode` важен:
+- Большая иконка 64×64 с состоянием `open` содержит `open`, `open 0,0`, `open 1,0`, `open 0,1`, `open 1,1` (пустое имя → `0,0` и т. д.).
+- `mode=0` — только под-состояния (`open 0,0` …), можно извлечь через `icon()`.
+- `mode=1` — только основные имена (`open`), полноразмерные.
+- `mode=2` — все.
+
+**`if`.** `if(E) S1 else if(E2) S2 else S3`; `else` необязателен; фигурные скобки опциональны.
+
+**`image(icon, loc, icon_state, layer, dir)`** — то же, что `new/image()`; возвращает `0` при ошибке. Аргумент `icon` может быть иконкой, прототипом/экземпляром объекта, другой картинкой или **appearance**: если это appearance, он используется вместо внешнего вида типа картинки; `null` — дефолтный вид; иконка — дефолтный вид с другой иконкой; текст без `icon_state` — это `icon_state`. По умолчанию слой картинки — `FLY_LAYER` (над всем). Картинка прикреплена к `loc` (например, моб — над мобом). Пример: `overlays += image('pants.dmi', "red")` короче, чем `icon('pants.dmi',"red")`, и не создаёт файл. `/image/thing` — аргументы в `New()` те же, что у `image()`.
+
+**`initial(Var)`** — исходное значение var, для сброса или сравнения. `if(!I) I = initial(icon)`.
+
+**`input(Recipient=usr, Message, Title, Default) as Type in List`.**
+- Спит до ответа. Тип — комбинация `text`, `message`, `num`, `anything`, `null` (можно отменить), через `|`: `as null|anything in options`. По умолчанию `text`.
+- Если цель — не игрок, возвращается `Default`; если его нет и `null` не разрешён — ошибка, которая роняет вызывающую процедуру.
+- Для выбора из списка — `in list(...)`; `options["[item]: $[item.price]"] = item` и выбор ключа.
+- **Всегда валидировать**: `floor()` для дробных, `min(amount, gold)`, отказ от отрицательных; для текста — убрать `"\n"`, `html_encode()`.
+
+**Проверки типов.**
+- `isarea(...)`, `isturf(...)`, `ismob(...)`, `isobj(...)`, `isloc(...)` (моб/объект/турф/область), `ismovable(...)` (объект или моб). Все аргументы должны пройти проверку, иначе 0.
+- `isfile(File)`: объекты `file()` и файлы в кэше ресурсов. `isicon(Icon)`: `/icon` и иконки в кэше.
+- `isinf(n)`, `isnan(n)`: `NaN` не равен и не больше/меньше самого себя. `isnum(Val)`, `istext(Val)`, `islist(Object)` — включает `contents` и `overlays`. `isnull(Val)`.
+- `ispath(Val)` — путь типа; `ispath(Val, Type)` — путь, производный от Type. `ispath(new/mob)` — ложь (экземпляр, не путь).
+- `ispointer(Value)` — указатель; не проверяет живость (объект мог быть удалён, индекс выйти за границы).
+- `issaved(Var)` — 1, если переменная попадает в savefile (не `global`, `const`, `tmp`).
+- `istype(Val, Type)` — `Val` производен от `Type`; с одним аргументом — объявленный тип переменной.
+
+**`jointext(List, Glue, Start=1, End=0)`** — объединение элементов через `Glue`; не-текст конвертируется; один элемент → текст без разделителя; пустой список → `""`. Отрицательные позиции — с конца. `List.Join(Glue, Start, End)` то же.
+
+**JSON.**
+- `json_decode(JSON, flags)`: массивы → списки; объекты → ассоциативные списки; нечисловые ключи разрешены (кроме strict). Число как ключ → текст: `{1:2}` → `list("1"=2)`. `NaN` и `Infinity` распознаются (регистр важен). `true`/`false` → 1/0. Флаг `JSON_STRICT` — только двойные кавычки для строк и ключей, `NaN`/`Infinity` не разрешены (но `{__number__:"NaN"}`, формат `json_encode()`, распознаётся). `JSON_ALLOW_COMMENTS` — комментарии `//` и `/* */`; сейчас включён по умолчанию.
+- `json_encode(Value, flags)`: простой список и матрица → массив; ассоциативный → объект; датумы не сериализуются, а превращаются в `"[Value]"`; `NaN`/infinity → `{"__number__":"NaN"}`; самоссылочный список → `null` во вложенной копии; форматирование BYOND (`\red`) удаляется. `JSON_PRETTY_PRINT` — пробелы и отступы табами.
+- Пример из справки: `usr << output(url_encode(json_encode(info)), "mybrowser:myJSfunction")`.
+
+**`length(E)`** — длина текста (в **байтах**; `length_char()` — в символах), списка, файла (`length(file("test.txt"))`), вектора (порядок: 2 или 3). `lentext(T)` — устарело, использовать `length`.
+
+**`lerp(A, B, factor)`** — интерполяция: `lerp(1, 5, 0.25) = 2`. Для чисел, матриц (по правилам `Interpolate`), векторов, турфов/pixloc (турфы должны быть на одном z). Всегда новый объект. Для линейной интерполяции матриц — `A + (B-A) * factor`.
+
+**`link(url)`** — `O << link(url)` открывает URL. `byond://address:port?topic` — переход на другой мир, `?topic` — топик текущего мира. Пример: `usr << link("?myTopic")`.
+
+**`list(...)`**: `list(1,2,3)`; ассоциативный — `list("player" = "James Byond", "score" = 2000)`; сокращение `list(player = "...")` (именованные аргументы). `var/L[]` — объявление списка размера 2 — см. пример. `newlist(A, B, ...)` — список новых объектов; `newlist(/obj/scroll/readme { name = "..." })` — с инициализацией.
+
+**`list2params(List)`** — `"name1=value1&name2=value2"` (form-urlencoded, `%xx`, пробел → `+`). Объекты превращаются в ссылки (как `\ref[]`); обратно — `params2list()` и `locate()`.
+
+**`load_ext(LibName, FuncName)`** — предзагрузка функции библиотеки для `call_ext(loaded)(args)`. Пример: `logfunc ||= load_ext("my_lib", "byond:OutputToLog")`. Ошибка поиска — ошибка рантайма.
+
+**`load_resource(File, KeepTime)`** — клиент загружает ресурс заранее. `KeepTime`: `0` — по умолчанию (Dream Seeker держит ресурсы не менее 5 минут после использования), `-1` — постоянно, `1800` — полчаса. Можно несколько файлов со своим `KeepTime`. При нехватке памяти клиент может выгрузить.
+
+**`locate(...)`**:
+- `locate(Type) in Container` (по умолчанию `world`), `locate(X,Y,Z)` — турф, `locate(Tag)` — объект по `tag` (уникален), `locate(TextRef)` — по `\ref` тексту. Типы сопоставляются как `istype()`: `locate(/obj)` найдёт `/obj/armor`. Возвращается первый найденный. В присваивании с объявленным типом `Type` можно опустить.
+
+**`log(X, Y)`** — логарифм по основанию X; `log(Y)` — натуральный (основание e). `X ** log(X,Y) == Y`.
+
+**`lowertext(T)`** — нижний регистр. `uppertext(T)` — верхний.
+
+**`matrix(...)`**: `matrix()` — единичная; `matrix(M)` — копия; `matrix(a,b,c,d,e,f)` (порядок столбцов); `matrix(x, y, MATRIX_SCALE)`; `matrix(n, MATRIX_SCALE)`; `matrix(angle, MATRIX_ROTATE)` (градусы по часовой); `matrix(x, y, MATRIX_TRANSLATE)`.
+
+**`max(...)` / `min(...)`**: несколько аргументов, или один список. Числа, текст, pixloc, вектор; **типы нельзя смешивать** (кроме `null` с числом или текстом). Для объектов возвращается новый объект.
+
+**`md5(T)` / `md5(F)`**: хеш текста или файла. Для проверки целостности файла использовать `file()`: `md5(file("mygame.rsc"))`. Для данных сохранения — хеш поверх значений, в справке отмечено: хеш не защищает, если алгоритм известен. Нетекст и не-файл → `null`.
+
+**`missile(Type, Start, End)`** — визуальная ракета от `Start` до `End`. `Type` — прототип объекта (его иконка) или иконка-файл. Пример: `missile(/obj/fireball, usr, loc)`.
+
+**`nameof(Var | ProcRef | Path)`** — компиляционное имя переменной, процедуры (`/mob::Enter()` → `"Enter"`) или последняя часть пути. Существует только во время компиляции. Пример: очередь отложенных вызовов `call(object, procname)(a, b, c)`.
+
+**`new Type(Args)`** — создание экземпляра; аргументы передаются в `New()`. Если `Type` опущен и `new` в присваивании — берётся тип левой части. `/area`, `/turf`, `/obj`, `/mob` принимают местоположение (по умолчанию `null`). Новые area или turf заменяют существующие в точке.
 
 ## Сверка с репозиторием (сделано для info 33–50)
 

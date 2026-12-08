@@ -9,6 +9,7 @@
 | Диапазон чанков | Раздел справки | Статус |
 |---|---|---|
 | info 0 | начало: комментарии, garbage collection, cache, icons, icon arithmetic | прочитано, конспект есть |
+| info 1–149 (все) | полное чтение справки завершено; разделы по диапазонам ниже | прочитано, конспект есть |
 | info 1–32 | mouse, null, preprocessor, #pragma, text, sound, area, atom, movable, движение, New, Stat, vars(atom), overlays, pixel_*, plane, render_*, transform, vis_*, x/y/z, callee, client (procs до MouseUp) | прочитано, конспект есть |
 | info 33–50 | client procs (MouseWheel…Stat, Topic), client vars, database, datum, exception, icon, image, list, map, matrix | прочитано, конспект есть |
 | info 51–58 | matrix (ops, procs), mutable_appearance, mob, obj, operators (полный список, `*` / `+` / `/` таблицы) | прочитано, конспект есть |
@@ -19,12 +20,11 @@
 | info 91–98 | `step_towards`/`switch`/`tan`/`text*`/`throw`/`try`/`time2text`/`trimtext`/`trunc`/`turn`/`typesof`/`uppertext`/`url_*`/`values_*`/встроенные переменные процедур/`vector`/`view`/`viewers`/`walk*`/`while`/`winclone`/`winexists`/`winget`/`winset`/`winshow`/regex | прочитано, конспект есть |
 | info 99–106 | regex-переменные, savefile (все процедуры/переменные), sound (все переменные), turf, модификаторы (`const`/`final`/`global`/`tmp`), vector (все), verbs | прочитано, конспект есть |
 | info 107–114 | verb-аргументы и `set`, world-процедуры (Export/Topic/Reboot/GetConfig/IsBanned/медали/очки/кредиты/Tick/Profile), начало world-переменных (до `tick_usage`) | прочитано, конспект есть |
-| info 115–117 | world-переменные (`game_state`…`visibility`), полностью | прочитано, конспект есть |
-| info 118–120 | world vars (конец), Big icons, Color gradient, Color matrix | прочитано, конспект есть |
+| info 115–123 | world-переменные (`game_state`…`visibility`), Big icons, Color gradient, Color matrix, фильтры, генераторы, gliding (начало) | прочитано, конспект есть |
 | info 124–131 | gliding (продолжение), HUD, изометрия (формула размера), числа (float32), частицы, pixel movement, projection matrix, regex (синтаксис), renderer, side-view, tiled icons, topdown, TOPDOWN_LAYER, Unicode, skins, клиентские команды | прочитано, конспект есть |
 | info 132–139 | клиентские команды `.sound`/`.winset`, embedded winget (`as`-форматы), все контролы skin и параметры, macros (клавиши, геймпад, мышь) | прочитано, конспект есть |
 | info 140–149 | параметры skin (`enable-http-images` … `zoom-mode`), Appendix: Byondapi, CSS-атрибуты, HTML-цвета, цветовые пространства, `stddef.dm` (указатель) | прочитано, конспект есть |
-| contents 0 | оглавление (первый чанк: DM, icon, mouse, text, preprocessor, vars) | прочитано; 1–8 не открыты |
+| contents 0–8 | оглавление полностью (все разделы, процедуры, переменные, операторы, особые заметки, appendix) | прочитано; сверка имён: все 351 имён из оглавления упомянуты в `docs/12` (скрипт-проверка) |
 
 ## Начало справки и сборка мусора (info 0)
 
@@ -849,4 +849,14 @@
 
 ## Открытые вопросы этого файла
 
-- Чанки 10–117 и 124–149 не прочитаны. Пока нет данных по процедурам (`locate`, `view`, `oview`, `new` и т. д.), операторам и разделам procs/vars по datum/atom/mob/client/world.
+Справка `info.html` (0–149) и оглавление `contents.html` (0–8) прочитаны полностью. Оставшиеся вопросы — не из справки, а из-за её пределов или из других источников:
+
+- **`stddef.dm`**: справка говорит, что его содержимое можно увидеть, создав файл `stddef.dm` в Dream Maker. Самого содержимого в справке нет; в репозитории не сохранено. Для выгрузки нужен доступ к Dream Maker; без него содержимое не проверено.
+- **Глобальная форма `render_icon`**: в справке и оглавлении отсутствует, только `client.RenderIcon()`. Наличие в исходниках не проверено.
+- **`preload_rsc` «отменяется клиентом»** (форум, post 2992012): справка такого не описывает; в `docs/07` помечено как не подтверждённое справкой.
+- **Протокол split/background queue, `WINGET_MSG`** (`docs/00`, строка 44): справкой не описаны; оставлено с пометкой.
+- **`DEBUG`-поля `callee`** (`file`, `line`): в справке упомянуты, но точное поведение без `DEBUG` (что возвращается) не выписано.
+- **Точная проверка `<=>` с NaN**: справка указывает результат 0 и называет поведение неоднозначным; в коде не проверялось.
+- **Минимальные версии** Aurora.3 и vgstation13 — не определены (см. `docs/07`).
+- **Кодбазы**: Skyrat-tg, Shiptest, ss220 Paradise, Aurora.3, vgstation13 не промайнены (см. `docs/09`, `docs/10`); в `docs/12` для них данных нет.
+- **Высокий счётчик `PROC_REF` у Baystation12 (826)** — причина не выяснена (`docs/10`).

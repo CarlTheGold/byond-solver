@@ -128,7 +128,7 @@ Use `#define` for constants in SS13 code. `var/const/name = value` also exists i
 | `usr` | The mob who triggered this (player) |
 | `args` | Arguments passed to the proc (in `..()` calls) |
 | `caller` | Reference to the calling proc (516+) |
-| `callee` | Reference to the current proc (516+) |
+| `callee` | Reference to the current proc (516+); поля `file`/`line` доступны при `DEBUG` (см. `docs/12`) |
 
 ## Operators
 
@@ -141,7 +141,7 @@ Use `#define` for constants in SS13 code. `var/const/name = value` also exists i
 | `*` | Multiply | |
 | `/` | Divide | Always float division |
 | `%` | Modulo | Integer modulo |
-| `%%` | Non-integer modulo (515+) | |
+| `%%` | Non-integer modulo (515+) | `A %% B = B * fract(A/B)`; A может быть вектором или pixloc |
 | `**` | Exponentiation | |
 | `++` | Increment | `x++` or `++x` |
 | `--` | Decrement | |
@@ -154,7 +154,7 @@ Use `#define` for constants in SS13 code. `var/const/name = value` also exists i
 | `==` | Equal (considers associated values for lists in 516) |
 | `!=` | Not equal |
 | `<`, `>`, `<=`, `>=` | Less/greater |
-| `<=>` | Three-way comparison: 1 if >, -1 if <, 0 if equal (516+) |
+| `<=>` | Three-way comparison: 1 if >, -1 if <, 0 if equal (516+). If an operand is NaN the result is 0 (справка называет это неоднозначным; см. `docs/12`) |
 | `~=` | Approximate equal (for floats) |
 | `in` | Membership test: `x in list` |
 

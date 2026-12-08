@@ -420,7 +420,7 @@ These are available everywhere without qualification.
 | `flick(icon_state, atom)` | Flick icon animation |
 | `sound(...)` | Create sound |
 | `image(icon, loc, icon_state)` | Create image object |
-| `client.RenderIcon(object)` | Client proc: render an atom or appearance (with overlays, visual contents, maptext, filters) to a cache icon file, not an `/icon` datum. Image objects must already be known to the client. Справка BYOND, конспект `docs/12`, раздел «Client: процедуры». Глобальная форма `render_icon(atom, client)` не проверена (info 51–117 ещё не прочитаны) |
+| `client.RenderIcon(object)` | Client proc: render an atom or appearance (with overlays, visual contents, maptext, filters) to a cache icon file, not an `/icon` datum. Image objects must already be known to the client. Справка BYOND, конспект `docs/12`, раздел «Client: процедуры». Глобальной процедуры `render_icon` в оглавлении справки нет; справка прочитана полностью (info 0–149) |
 | `measuretext(text, ...)` | Measure text dimensions (516+) |
 
 ### External libraries

@@ -18,7 +18,8 @@
 | info 83–90 | модифицированные типы, noise_hash, nonspantext/spantext, num2text, obounds/ohearers/orange/oviewers, output, params2list, pick/prob, pixloc, rand/rand_seed, range, ref/refcount, regex/REGEX_QUOTE, replacetext, return, rgb/rgb2num, roll, round, run, settings, background/waitfor, sha1, shell, shutdown, sign/sin, sleep, sorttext, sound, spawn, splicetext/splittext, sqrt, startup, stat/statpanel, step* | прочитано, конспект есть |
 | info 91–98 | `step_towards`/`switch`/`tan`/`text*`/`throw`/`try`/`time2text`/`trimtext`/`trunc`/`turn`/`typesof`/`uppertext`/`url_*`/`values_*`/встроенные переменные процедур/`vector`/`view`/`viewers`/`walk*`/`while`/`winclone`/`winexists`/`winget`/`winset`/`winshow`/regex | прочитано, конспект есть |
 | info 99–106 | regex-переменные, savefile (все процедуры/переменные), sound (все переменные), turf, модификаторы (`const`/`final`/`global`/`tmp`), vector (все), verbs | прочитано, конспект есть |
-| info 107–117 | продолжение справки после `verbs` (world и т.д.) | **не прочитано** |
+| info 107–114 | verb-аргументы и `set`, world-процедуры (Export/Topic/Reboot/GetConfig/IsBanned/медали/очки/кредиты/Tick/Profile), начало world-переменных (до `tick_usage`) | прочитано, конспект есть |
+| info 115–117 | world-переменные (`tick_usage` и далее: `time`…`visibility`), продолжение справки | **не прочитано** |
 | info 118–120 | world vars (конец), Big icons, Color gradient, Color matrix | прочитано, конспект есть |
 | info 121–123 | Filter effects и далее (фильтры, частицы, генераторы, projection matrix) | **не конспектированы**: читались в предыдущей сессии, но текст сейчас не сохранён, нужно перечитать |
 | info 124–149 | остальные разделы | **не прочитано** |
@@ -627,6 +628,51 @@
 - **`vector`** (примитив): 2D или 3D (`len` = 2 или 3, можно менять). Индексация `[]`, `for` по компонентам. Операции: `+`, `-`, `*`, `/` (число или поэлементно вектор). Смешивание размерностей — результат в большей размерности. Функции: `min`, `max`, `clamp`, `round`, `floor`, `ceil`, `trunc`, `fract`. Методы: `A.Cross(B)` (3D, длина = произведение длин × синус угла; порядок важен), `A.Dot(B)` (скалярное; для `arccos` — обязательно `clamp(...,-1,1)`), `A.Interpolate(B, t)` (A + (B−A)·t; `t=1` обрабатывается точно), `V.Normalize()` (вырожденный не меняет), `A.Turn(angle)` и `A.Turn(B)`. Переменные: `len`, `size` (модуль; запись `size = 1` нормализует; для нулевого вектора без эффекта), `x`, `y`, `z`.
   - **Важно**: `A.Turn(angle)` — **по часовой** (2D), `turn(vector, angle)` — **против часовой**. Справка: «For legacy reasons, it rotates in the opposite direction». Вращение вокруг `B` в методе — по правилу правой руки, в `turn(vector, B)` — левой. Оба изменяют разные вещи: метод меняет исходный вектор, `turn()` возвращает копию.
 - **verbs**: привязываются к `mob`, `obj`, `turf`, `area`. Доступны игроку, если есть доступ к `src`. Динамически: `new verb_path(Destination, Name, Desc)` (например, `new/mob/DM/verb/kill(M)`). Удобно привязывать verb к объекту (например, к свитку), а не к игроку: `obj/scroll/kill/verb/kill(mob/M)` с `set src = usr.contents` — implicit source (verb работает, пока объект у игрока). Переменные verb — те же, что у процедуры (`src`, `usr`, `args`, `callee`, `caller`).
+
+## Verb-аргументы и settings, world-процедуры и начало world-переменных (info 107–114)
+
+- **Типы аргументов verb** (`mob/verb/tell(mob/M, msg as text)`): константные — `text`, `password` (только `input()`), `message` (многострочный), `command_text` (сырой остаток строки), `num`, `icon`, `sound`, `file`, `key`, `color`, `null` (необязательный). Фильтры списка — `mob`, `obj`, `turf`, `area`, `anything`. Комбинация через `|`: `M as mob|obj in view()`. Значение по умолчанию включает `null`: `M = usr as null|mob|obj in view()`. Для `anything` со списком: `set_aggression(a="on" as null|anything in list("on","off"))`. Для mob/obj/turf/area без `in` список по умолчанию — `view()`. Без указания типа берётся тип переменной.
+- **Расширение аргументов** (`in MyProc(A, expanding)`): список может ссылаться на предыдущие аргументы и на текст, который пользователь уже ввёл. Спецпеременная `expanding` = 1 во время подсказок, 0 при финальной проверке — можно скрыть «секретные» варианты из подсказок, но принимать при полном вводе.
+- **verb `set`**:
+  - `name` (по умолчанию имя узла; начало с `.` — скрыто из подсказок до ввода точки);
+  - `desc` (`(target,message) …` в скобках переопределяет строку синтаксиса в F1);
+  - `category` (null — не показывать в панелях; `client.default_verb_category`, `client.show_verb_panel`);
+  - `hidden` (1 — не видно в меню и подсказках, но доступно при полном вводе);
+  - `popup_menu` (1 по умолчанию; 0 — не в контекстном меню);
+  - `instant` (1 — обходит ограничение «один verb за тик»: такие verb опережают обычные в очереди; нельзя менять для встроенных verb, кроме своих замен; пример `usr.Move(get_step(usr,NORTH), NORTH)`);
+  - `invisibility` (0–100; по умолчанию как у источника);
+  - `src` — `set src in List` (игрок должен указать источник в команде) или `set src = List` (выбирается случайно, если несколько). Допустимые списки: `view()`, `oview()`, `world`, `world.contents`, `usr`, `usr.contents`, `usr.loc`, `usr.group`. Умолчания: `mob` → `src = usr`; `obj` → `src in usr`; `turf`/`area` → `src = view(0)`. Пример: `obj/MagicCloak/verb/disappear()` с `set src = usr.contents`.
+  - `visibility` — устаревшее, заменено `invisibility`.
+  - `background`, `waitfor` — как у процедур (см. `docs/12`, info 83–90).
+- **world (процедуры)** — ключевые:
+  - `New()` — после загрузки мира; до него — инициализация глобальных переменных и объектов карты.
+  - `Del()` — при остановке; вызывается только у `world`; остальные объекты уничтожаются молча. Таймаут на сон в `world/Del()` — **30 секунд** (`sleep`, `world.Export()`).
+  - `Error(exception)` — для необработанных runtime-ошибок и `throw` без `catch`. Возврат игнорируется.
+  - `Export(Addr, File, Persist, Clients, Method)` — `byond://server?topic` (вызывает `world.Topic()` на другом сервере) или HTTP(S) (`http://...`). HTTP возвращает список заголовков + `"STATUS"` (код как текст) и `"CONTENT"` (файл). По умолчанию `GET`; с 516.1664 — HTTPS, POST/PUT. Для POST — ассоциативный список как form-data. Вызывающий **спит** во время передачи (`spawn()` перед вызовом).
+  - `Import()` — получить файл, пришедший в `Topic()` (кладётся в rsc). Пример: `new savefile(world.Import())` в `Topic()`.
+  - `Topic(T, Addr, Master, Keys)` — по умолчанию `"ping"` возвращает число игроков + 1; `"Reboot"`/`"Del"` — только от master-сервера. **Всегда валидировать входящий текст.**
+  - `GetConfig(set, param)`, `SetConfig(set, param, value)` — наборы: `env` (переменные окружения, не сохраняются), `admin`, `ban` (баны; `keyban`/`ipban` — устаревшие алиасы), пространства `SYSTEM`, `USER` (по умолчанию), `HOME`, `APP` (`world.SetConfig("APP/keyban", …)`); при чтении пространства объединяются: APP перекрывает HOME, HOME — USER, USER — SYSTEM. Формат бана: `type` (`sticky`, `session`, `time`), `reason`, `message`, `keys`, `IP`, `computer_id`, `time` (секунды, только при `time`).
+  - `IsBanned(key, address, computer_id, type)` — вызывается до `client/New()`; по умолчанию читает `ban`-файл (параметры через `params2list`). Возвращает список или `null`; `"Login=1"` — впустить, но не пускать в игру; `"message=…"` — текст для игрока; `"reason=…"` — для администраторов. Переопределяя, вызывать `..()` и менять `.["Login"]`.
+  - **Кредиты** `AddCredits(player, credits, note)`, `PayCredits(player, credits, note)`, `GetCredits(player)` — 1/0/null (null — хаб недоступен); требуют hub password, не публиковать его в открытом коде.
+  - **Медали** `GetMedal(medal, player)` (1/0/null; без `medal` — список всех полученных в `list2params`), `SetMedal(medal, player)` (1, если выдана впервые; 0 — уже была), `ClearMedal(medal, player)`. Если мир уже знает результат, хаб не запрашивается.
+  - **Очки** `GetScores(key, fields)` (поля через `;`, без `fields` — все; без `key` — список ключей), `GetScores(count, field)`, `GetScores(count, skip, field)` (топ по полю, порядок задан в настройках поля на хабе), `SetScores(key, fields)` (`""` — удалить запись; `"Field"=""` — удалить поле).
+  - `IsSubscribed(player)` — дней подписки, `-1` — пожизненная, `null` — нет связи с хабом; `IsSubscribed(player, "BYOND")` — членство BYOND. Замена устаревшему `client.CheckPassport()`.
+  - `OpenPort(port=0)` — 0 или `"any"` — любой свободный, `"none"` — закрыть. Переопределяемо: вызов `..()` обязателен. Порты ограничиваются `ports` в `cfg/byond.txt` и опцией `-ports`.
+  - `Reboot(reason)` — 0/null (код игры), 1 (Ctrl+R в Dream Seeker), 2 (через `Topic()`), 3 (SIGUSR1 в UNIX). По умолчанию перезагружает мир, игроки перезаходят. Переопределяя — вызывать `..()`. Для Dream Seeker `usr` — моб запустившего.
+  - `Repop()` — пересоздать уничтоженные объекты карты.
+  - `Tick()` — каждый серверный тик после сна и команд, до отправки карты клиентам. Не спать (встроенный `waitfor=0`). Пример: двигать игроков по `move_dir` с `try/catch`.
+  - `Profile(command, type, format)` — `PROFILE_STOP`, `PROFILE_CLEAR`, `PROFILE_AVERAGE`, комбинируются через `|`; сокращения `PROFILE_START`, `PROFILE_REFRESH`, `PROFILE_RESTART`. Тип `"sendmaps"` — профиль отправки карты (колонки `name`, `value`, `calls`). Формат `"json"`. Возврат — список: первые 6 значений — имена колонок (`name`, `self`, `total`, `real`, `over`, `calls`).
+- **world (переменные)**:
+  - `address` — адрес хоста (`byond://[address]:[port]`; в CGI — веб-адрес); `internet_address` — внешний адрес; `port`, `url`.
+  - `area` — тип области по умолчанию для клеток без области (`/area`; `0` — отключить).
+  - `byond_build`, `byond_version` — версия рантайма; `DM_VERSION` — компиляция.
+  - `cache_lifespan` — дни хранения неиспользуемых файлов в rsc (30 по умолчанию; 0 — только текущая сессия, как в CGI).
+  - `contents` — все области, турфы, мобы, объекты (`for(A)` = `for(A in world.contents)`).
+  - `cpu` — процент тика на процедуры и отправку карты; `map_cpu` — только отправка карты. `tick_usage`.
+  - `executor` — путь к DreamDaemon для UNIX CGI (`html/CGI.dm` настраивает сам).
+  - `fps` — по умолчанию 10 (вычисляется как `10 / tick_lag`; значения выше 40–50 дают джиттер; для пиксельного движения обычно 40). При чтении — целое число. Клиент может иметь свой `client.fps`.
+  - `game_state`, `name`, `status`, `visibility`, `hub`, `hub_password`, `host`, `icon_size` — см. остальные разделы справки (не конспектированы подробно, см. «Открытые вопросы»).
+  - `loop_checks`, `map_format`, `maxx`, `maxy`, `maxz`, `mob`, `movement_mode`, `params` (`-params` из `startup`), `process`, `realtime`, `reachable`, `sleep_offline`, `system_type`, `tick_lag`, `time`, `timeofday` (0…864000), `timezone`, `turf`, `version`, `view` (по умолчанию 5), — полный перечень в `vars (world)`.
 
 ## Сверка с репозиторием (сделано для info 33–50)
 

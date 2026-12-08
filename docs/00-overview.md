@@ -139,7 +139,7 @@ See `07-patches-and-versions.md` for full details on breaking changes.
 
 ## Alternative Implementations
 
-- **OpenDream** — a C# reimplementation of the DM compiler/runtime built on RobustToolbox (the SS14 engine). Aims for BYOND compatibility so SS13 code can run outside BYOND. Still in development.
+- **OpenDream** — a C# reimplementation of the DM compiler/runtime built on RobustToolbox (the SS14 engine). Aims for BYOND compatibility so SS13 code can run outside BYOND. Still in development; покрытие неполное (см. `docs/09`).
 - **SS14 (Space Station 14)** — a complete rewrite of SS13 in C# using RobustToolbox. Not DM-based.
 
 ## File Types

@@ -254,7 +254,7 @@ emissive_blocker.render_source = "\ref[src]"
 - В tgstation, Paradise, Baystation12 не используется (grep: 0 файлов). **[grep]**
 - В BeeStation объявлен как ловушка (`code/__DEFINES/client_eye.dm:49`). **[код BeeStation]**
 - Справка BYOND (`client.perspective`, конспект `docs/12`, раздел «Client: переменные»): `EDGE_PERSPECTIVE` ограничивает прокрутку границами карты `1,1..world.maxx,world.maxy` и не держит моба в центре у края. `EYE_PERSPECTIVE` меняет расчёт видимости с позиции моба на позицию глаза. **[справка]**
-- Заметки 516.1657 упоминают `EDGE_PERSPECTIVE`; подробности в заметках не сохранены. **[notes 516, не проверено]**
+- `EDGE_PERSPECTIVE`: см. `client.perspective` в справке (`docs/12`): прокрутка ограничена границами карты. В tgstation (`56281fc`) `EDGE_PERSPECTIVE` не используется (0 вхождений). **[справка + код tgstation, проверено]**
 - Вывод: для рендера и HUD использовать `EYE_PERSPECTIVE` (как в наших рекомендациях); `EDGE_PERSPECTIVE` — только если нужны границы карты, и помнить, что моб не центрируется у края.
 
 ### 7.3. `client.color`
@@ -275,9 +275,9 @@ emissive_blocker.render_source = "\ref[src]"
 - Справка: карта сдвига, красный/зелёный каналы (раздел 2.2). **[справка]**
 - Readme tg (п. 11): «does not … use displacement maps, but instead uses normal maps». Утверждение расходится со справкой. Опирайтесь на справку и не выводите из readme.
 
-### 7.6. Прочие пункты readme tg (не проверены)
+### 7.6. Прочие пункты readme tg (устарели)
 
-Readme перечисляет ещё: «Texture Atlas» (повреждение атласа иконок, особенно при alt-tab), «Large icons … stretch the screen», «Particles are just fancy overlays», «Byond uses DirectX 9». Эти пункты старые (до 515/516) и требуют проверки по актуальным заметкам. **[readme tg, не проверено]**
+В текущем README tgstation (`56281fc`) пунктов «Texture Atlas», «Large icons … stretch the screen», «Particles are just fancy overlays», «Byond uses DirectX 9» нет. Это пункты старого README: не использовать их как факты без проверки по актуальным заметкам.
 
 ---
 
@@ -349,7 +349,7 @@ Readme перечисляет ещё: «Texture Atlas» (повреждение 
 - Генераторы и частицы — только начало раздела.
 - Точный код матриц в `post/2889670` — не переписан.
 - `EDGE_PERSPECTIVE`: семантика взята из справки (`client.perspective`); заметки 516.1657 по нему не сверены.
-- Readme tg, пункты 6–8 и 10 (Texture Atlas, DirectX 9 и т.п.) — не проверены по актуальным заметкам.
+- Readme tg: пункты (Texture Atlas, DirectX 9 и т.п.) в текущем README tgstation отсутствуют (см. 7.6).
 - Баги рендера из трекера (`docs/07`, раздел 5) не сверены построчно.
 
 ---

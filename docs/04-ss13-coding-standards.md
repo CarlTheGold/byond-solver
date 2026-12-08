@@ -156,6 +156,5 @@ Paradise переименовал хук `attackby` в `attack_by`, Baystation12
 - «`var/` обязателен в параметрах proc» — в tgstation параметры пишутся как `(mob/user, list/modifiers)`, без обязательного `var/`.
 - «`global.` префикс для глобальных переменных» — в tgstation используется `GLOB.`.
 - «Американское написание обязательно» — в руководствах такого пункта нет. Имена API в BYOND уже на американском (`color`, `center`).
-- «`/const` запрещён, используйте `#define`» — в руководствах такого пункта нет. Для констант в tgstation используются `#define`
-  и `GLOBAL_VAR_INIT`, но точное правило вам не подтверждено.
+- «`/const` запрещён, используйте `#define`» — в руководствах такого пункта нет. В tgstation `const` встречается: макрос `GLOBAL_VAR_CONST` (`code/__DEFINES/__globals.dm:38`, `GLOBAL_RAW(/const/##X)`) и `var/const/` (`code/__HELPERS/guid.dm:7`). Константы чаще всего — `#define` и `GLOBAL_VAR_INIT` (82 вхождения). Запрета на `/const` в проверенных руководствах (`docs/external/tgstation-guides`) нет.
 - «Пробелы вызывают ошибки компиляции» — неверно: это нарушение стиля, не ошибка компилятора.

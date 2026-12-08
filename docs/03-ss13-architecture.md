@@ -145,7 +145,7 @@ These are the procs that player input reaches. Signatures are from tgstation mas
 | `examine` | `/atom/proc/examine(mob/user)` returns a list; append with `. += ...` | `code/game/atom/atom_examine.dm` |
 | `ex_act` | `/atom/proc/ex_act(severity, target)` | `code/game/atom/atom_act.dm` |
 | `emp_act` | defined on `/atom` and subtypes | `code/game/atom/atom_act.dm` |
-| `Initialize` | `/atom/proc/Initialize(mapload, ...)` | `code/game/atoms_initializing_EXPENSIVE.dm` |
+| `Initialize` | `/atom/proc/Initialize(mapload, ...)` | `code/game/atom/atoms_initializing_EXPENSIVE.dm` |
 | `Destroy` | `/obj/machinery/Destroy(force)` (also `/datum/component/Destroy(force = FALSE)`) | many |
 
 Return conventions seen in the code:

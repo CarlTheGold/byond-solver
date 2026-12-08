@@ -27,7 +27,7 @@
 
 | Репозиторий | Язык | Зачем |
 |---|---|---|
-| `OpenDreamProject/OpenDream` | C# | open-source реализация DM-рантайма. Полезно для понимания поведения, но не SS13 |
+| `OpenDreamProject/OpenDream` | C# (MIT, .NET 10) | открытая реализация DM-компилятора и рантайма. **Не эталон BYOND**: нет `<=>`, `byond,await:`, `load_ext`; `get_dist` упрощён (без `z`); `get_step_towards` использует необъявленную `dir`; `walk_away` — `CRASH("not implemented")` (`DMCompiler/DMStandard/_Standard.dm`). Linux-бинарники есть в Releases «latest» (`DMCompiler_linux-x64`, `OpenDreamServer_linux-x64`). Полезен как второе мнение по синтаксису, не по поведению |
 | `SpaceManiac/SpacemanDMM` | Rust | анализатор и language server для DM. Полезно для линтинга |
 | `spacestation13/DMByExample` (зеркало в `docs/external/dmbyexample/`) | Markdown | примеры языка, MIT |
 | `tgstation/tgstation` guides (зеркало в `docs/external/tgstation-guides/`) | Markdown | правила tgstation, AGPL-3.0 |

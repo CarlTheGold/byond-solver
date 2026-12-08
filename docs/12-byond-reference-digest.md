@@ -23,7 +23,7 @@
 | info 118–120 | world vars (конец), Big icons, Color gradient, Color matrix | прочитано, конспект есть |
 | info 124–131 | gliding (продолжение), HUD, изометрия (формула размера), числа (float32), частицы, pixel movement, projection matrix, regex (синтаксис), renderer, side-view, tiled icons, topdown, TOPDOWN_LAYER, Unicode, skins, клиентские команды | прочитано, конспект есть |
 | info 132–139 | клиентские команды `.sound`/`.winset`, embedded winget (`as`-форматы), все контролы skin и параметры, macros (клавиши, геймпад, мышь) | прочитано, конспект есть |
-| info 140–149 | остатки справки (после macros: вероятно, `mouse`, `pixel-movement`/`topdown` и т.п., `stddef`, `appendix`, таблица цветов/HTML, `ref`, `text macros`) | **не прочитано** |
+| info 140–149 | параметры skin (`enable-http-images` … `zoom-mode`), Appendix: Byondapi, CSS-атрибуты, HTML-цвета, цветовые пространства, `stddef.dm` (указатель) | прочитано, конспект есть |
 | contents 0 | оглавление (первый чанк: DM, icon, mouse, text, preprocessor, vars) | прочитано; 1–8 не открыты |
 
 ## Начало справки и сборка мусора (info 0)
@@ -761,6 +761,77 @@
   - **Клавиши** (сводка): `A`–`Z`, `0`–`9`, `Numpad0`–`Numpad9`; `North` (↑), `South` (↓), `East` (→), `West` (←); `Northwest` (Home), `Southwest` (End), `Northeast` (PgUp), `Southeast` (PgDn); `Center`, `Return`, `Escape`, `Tab`, `Space`, `Back` (Backspace), `Insert`, `Delete`, `Pause`, `Snapshot`, `LWin`, `RWin`, `Apps`, `Multiply`, `Add`, `Subtract`, `Divide`, `Separator`, `Shift`, `Ctrl`, `Alt` (когда не модификаторы), `VolumeMute`/`VolumeUp`/`VolumeDown`, `MediaPlayPause`/`MediaStop`/`MediaNext`/`MediaPrev`.
   - **Геймпад**: кнопки `GamepadFace1` (A/X, низ ромба), `GamepadFace2` (B/Circle, право), `GamepadFace3` (X/Square, лево), `GamepadFace4` (Y/Triangle, верх); `GamepadL1`, `GamepadR1`, `GamepadL2`, `GamepadR2`, `GamepadSelect`, `GamepadStart`, `GamepadL3`, `GamepadR3`. Направления (одна за раз; диагонали — виртуальные): `GamepadUp`, `GamepadDown`, `GamepadLeft`, `GamepadRight`, `GamepadUpLeft`, `GamepadUpRight`, `GamepadDownLeft`, `GamepadDownRight`. Стики: `GamepadLeftAnalog`, `GamepadRightAnalog` (в справке у правого стика ошибочно написано «Left analog stick»); могут иметь команду, маппиться на `GamepadDir`/`GamepadDir4`/`Mouse`; `[[x]]`, `[[y]]`, `[[*]]`. D-pad: `GamepadDir` (8 направлений), `GamepadDir4` (4); в команде `[[*]]` — номер направления (может быть 0). `GamepadRaw` — сырые данные без обработки dead zone; в команде `[[id]]` (Button0…Button15, Axis0…Axis11), `[[value]]`, `[[*]]` = `id value`. Для 2–4 геймпадов — `Gamepad2`, `Gamepad3`, `Gamepad4` вместо `Gamepad` (`Gamepad2Raw` и т.д.). Если в игре нет собственных маппингов — включаются стандартные (D-pad → стрелки; тогда `Any` срабатывает на кнопку и на клавишу одновременно; чтобы этого избежать — маппить одно направление на `None`). Маппинг `map-to`: `GamepadLeft` → `West` (стрелка влево); для D-pad-целей указывать gamepad не нужно.
   - **Мышь как макросы** (замена verb): `MouseDown`, `MouseUp`, `MouseClick`, `MouseDblClick`, `MouseOver`, `MouseMove`, `MouseDrag`, `MouseDragMove`, `MouseDrop`, `MouseWheel`. Цели для маппинга: `Mouse`, `MouseLeftButton`, `MouseRightButton`, `MouseMiddleButton`. Встроенные ключевые слова в команде: `action`, `src`, `loc`, `button`, `drag`, `buttons`, `keys`, `over`, `id`, `icon` (смещение иконки от 1,1 внизу слева), `tile`, `vis`, `screen_loc`, `screen` (пиксели от 0,0 внизу слева), `screen_tile`, `screen_offset`, `delta` (колесо), `left`/`right`/`middle`, `shift`/`ctrl`/`alt`, `link`, `cell`, `drag-cell`, `drop-cell`, `params`. Пример: `my-mousedown-verb [[src]] [[button]] "keys=[[keys as params]];drag=[[drag as params]]"`; verb `verb/my_mousedown_verb(object as anything in src, button as text, params as text)` (`set instant = 1`). В drag/drop — префиксы `src.`/`over.`.
+
+## Параметры skin (140–147), Appendix: Byondapi, CSS, цвета, stddef.dm (info 140–149)
+
+- **Параметры skin, продолжение (140–147)**:
+  - `enable-http-images` (grid, output; по умолчанию `false`): разрешает `<img>` тянуть изображения из сети; иначе только локальные.
+  - `flash` (window): `N>0` — мигать N раз, `-1` — бесконечно, `0` — остановить.
+  - `focus` (все; **глобальный** read-only): true, если контрол в фокусе; `winget(, "focus")` без id возвращает id контрола в фокусе.
+  - `font-family` (строка, CSS-подобный фолбэк `"Arial,Helvetica"`; шрифты подключаются через `extra_resources`, например `var/list/extra_resources = list('myfont.ttf','myfont_bold.ttf')`), `font-size` (число; 0 — по умолчанию; output ведёт себя иначе при `legacy-size`), `font-style` (`bold`, `italic`, `underline`, `strike`; через пробел или запятую).
+  - `group` (button, menu): радио-группа; кнопки в разных окнах/панелях или меню/подменю — всегда разные группы.
+  - `has-stats`, `has-verbs` (info; по умолчанию true): только одна info-панель может иметь статпанели; только одна — verbs.
+  - `highlight-color` (grid, info; по умолчанию `#00ff00`).
+  - `icon` (main): файл иконки окна. Windows `.ico` **не** используется; только форматы BYOND. Для pane — иконка на вкладке.
+  - `icon-size` (map) — **устарел**, использовать `zoom`.
+  - `id`: read-only; можно `:type` для контрола по умолчанию (например `:map`); свойство `is-default` (`true` у главного окна и основных map/info/output/input/browser); менять в рантайме не рекомендуется.
+  - `image`, `image-mode` (`center` по умолчанию, `stretch`, `tile`): фон. В output картинка всегда тайлится; иконки в output не показывают фон под прозрачными частями (показывают цвет фона). `keep-aspect` — сохранять пропорции при растяжении.
+  - `index` (menu; write-only; по умолчанию 1000): позиция среди соседних пунктов.
+  - `inner-background-color` (browser): `#rrggbb`, `none` (белый) или `transparent`; частичная прозрачность не поддерживается — документ внутри браузера.
+  - `inner-mouse-pos` / `mouse-pos` (все; read-only; **не** показываются при `winget("*")`), `outer-mouse-pos` — с рамками.
+  - `inner-pos`, `inner-size` (main; read-only): внутренняя область без заголовка/статусбара/рамок. `outer-pos`, `outer-size` — с ними. `outer-size` у панели с `can-scroll` — с полосами прокрутки.
+  - `is-checked` (button, menu; по умолчанию false; у меню может быть установлен даже при `can-check=false`), `is-default`, `is-disabled` (все, macro, menu; запрещает), `is-flat` (button — плоский вид), `is-fullscreen` (window; подавляет `can-resize`, `titlebar`, `is-maximized`, `is-minimized`, которые возвращают значения «как без fullscreen»), `is-list` (grid — гибкий список), `is-maximized`, `is-minimized` (window), `is-pane` (main; read-only), `is-password` (input: звёздочки, копирование запрещено, `text` читается), `is-slider` (bar: ползунок, а не прогресс), `is-transparent` (все; очень ограничено; bar и label работают лучше), `is-vert` (child: вертикальный сплиттер), `is-visible` (все; по умолчанию true), `keep-aspect` (label, main).
+  - `left`/`top`, `right`/`bottom` (child): id панелей слева/справа (или сверху/снизу); взаимозаменяемы. `lock` (child): `left`/`right`/`none` — при изменении размера сплиттер остаётся у выбранной стороны. `splitter` (child; 0–100, по умолчанию 50) — процент под левую/верхнюю панель; `show-splitter` (по умолчанию true).
+  - `legacy-size` (output; по умолчанию `true`): увеличенные шрифты (легаси); `false` — точный размер.
+  - `letterbox` (map; по умолчанию `true`): при `zoom=0` вписывать всю карту, остаток — цветом фона; иначе заполнять экран с обрезкой.
+  - `line-color` (grid; по умолчанию `#c0c0c0`), `link-color` (grid, output; по умолчанию `#0000ff`), `visited-color` (grid, output; по умолчанию `#0000ff`).
+  - `macro` (main, window): id набора макросов для окна. `menu` (main, window): id меню.
+  - `map-to` (macro): имя макроса-цели (например, `SOUTH`) — для маппинга геймпада/мыши.
+  - `max-lines` (output; по умолчанию 1000; 0 — без ограничения; допускается превышение 5% для уменьшения мерцания).
+  - `multi-line`: input (по умолчанию `false`; read-only для этого контрола), info и tab (по умолчанию `true`; для tab — переносить вкладки в несколько рядов).
+  - `name`: macro — комбинация клавиш (`R+REP`, `CTRL+Northwest`, `GamepadLeft`); menu — подпись (`\t` даёт горячую клавишу, реально работает только макрос; пустое имя — разделитель).
+  - `no-command` (input): только ввод текста, Enter не запускает команду.
+  - `on-blur`, `on-focus` (input): команды при потере/получении фокуса.
+  - `on-close` (window), `on-change` (bar; `[[*]]` → новое значение; срабатывает при отпускании ползунка), `on-hide`/`on-show` (browser, info, map; **нельзя редактировать в DM**; работает только для default-контрола), `on-size` (все; команда после resize; при перетаскивании — по окончании; **не** срабатывает на изменения через `winset`; `[[*]]`, `[[width]]`, `[[height]]`), `on-status` (main; `[[*]]` — текст статусбара; `[[from]]` — контрол-источник, например `[[from.type]]`, `[[from.parent.pos.x]]`), `on-tab` (info, tab; `[[*]]` — id новой вкладки).
+  - `outer-pos`, `outer-size` (main, read-only; `outer-size` — включая заголовок/статусбар/рамки; при максимизации — максимальный размер).
+  - `parent`: write-only; для создания и удаления (пустое значение) контрола, созданного в рантайме; `name` важен для меню и макросов; `command` или `map-to` — для действия.
+  - `pass-through` (macro): после пользовательского макроса выполнить стандартное действие (сейчас только для мышиных макросов; например, переопределить `MouseDown` и сохранить обработку).
+  - `pos` (все, кроме pane): позиция верхнего левого угла относительно контейнера.
+  - `prefix-color`, `suffix-color` (info): цвета колонок статпанели (по умолчанию `none` = `text-color`; в BYOND 3.0 — красный и синий).
+  - `right-click` (все): если true — правый клик ведёт себя как обычный.
+  - `saved-params` (все): `;`-список параметров, сохраняемых с контролом (например, зум карты); не редактируется в Dream Maker.
+  - `screen-pos`, `screen-size` (main; глобальные; read-only): позиция и размер рабочей области монитора (без панели задач) для окна; глобально — основной монитор.
+  - `size`: ширина×высота; `0` — занять всё место справа/вниз. Для окна — внутренний размер вне максимизации/минимизации. Для panel с `can-scroll` — полный прокручиваемый размер (`outer-size` и `inner-size` — отображаемая область с полосами и без).
+  - `show-history`, `show-url`, `use-title` (browser): кнопки назад/вперёд, адресная строка, заголовок документа переопределяет заголовок окна/панели.
+  - `show-lines` (grid; `none`/`horizontal`/`vertical`/`both`; по умолчанию `both`), `show-names` (grid; по умолчанию `true`; имена атомов рядом с иконкой; без иконки и без names — пустая ячейка), `small-icons` (grid; по умолчанию `false`).
+  - `statusbar` (window; по умолчанию `true`; показывает имя атома под мышью).
+  - `stretch` (label) — **устарел**; использовать `image-mode`.
+  - `style` (grid, map, output): пользовательская таблица стилей; изменения в рантайме могут не повлиять на уже выведенный текст. Для map — влияет на `maptext`; изменения — на следующем обновлении.
+  - `tab-background-color`, `tab-text-color`, `tab-font-family/size/style` (info): оформление вкладок; обычные `background-color`, `text-color`, `font-*` — для содержимого.
+  - `tabs` (tab): список id панелей через запятую; префикс `+` — добавить, `-` — удалить. При `winset` плюс нужно кодировать как `%2B` (через `url_encode`/`list2params`).
+  - `text` (button, input, label): текст контрола; для input — только в рантайме.
+  - `text-color` (все): цвет текста.
+  - `text-mode` (map): показывать текст вместо иконок даже при наличии иконок; текст используется, если иконок нет.
+  - `text-wrap` (label): перенос длинного текста.
+  - `title` (main): заголовок окна или панели (на вкладке). Для default-окна `world.name` имеет приоритет.
+  - `titlebar` (window; по умолчанию `true`): без заголовка — не будет кнопок закрытия/сворачивания/разворачивания. При `is-fullscreen` игнорируется.
+  - `transparent-color` (window): цвет, который становится прозрачным; метод **устарел**.
+  - `type` (все, macro, menu; read-only).
+  - `use-title` (browser): см. `show-history`.
+  - `value` (bar; 0–100 %; по умолчанию 0), `dir` (bar; `north`/`south`/`east`(по умолч.)/`west`/`clockwise`/`counterclockwise`; `cw`/`ccw`, числовые направления), `width` (bar; по умолчанию 10; 0 — вся доступная ширина).
+  - `view-size` (map, window only): размер карты в пикселях после `zoom` (`10×10` тайлов по 32 px → 320×320; `zoom=2` → 640×640). При `zoom=0` фактический зум определяется размером контрола, родным размером карты и `letterbox`.
+  - `visited-color` — см. выше.
+  - `zoom` (map; по умолчанию 0 — растянуть под доступное; 1 — оригинал; 2 — 200 %; 0.5 — 50 %), `zoom-mode` (map): `normal` (по умолчанию — пиксельный вид с частичным смешением при нецелом зуме), `distort` (ближайший сосед; возможны неравномерные пиксели), `blur` (билинейная выборка).
+
+- **Appendix → Byondapi** (C-API для внешних библиотек через `call_ext()`): заголовок `byondapi.h`; линковка: Windows — `byondapi.lib`, Linux — `byondcore.so` из `bin` BYOND. Типы: `u4c` (беззнаковый 4 байта), `s4c`, `1c`/`2c` суффиксы для 1/2 байт. Основная структура — `CByondValue` (числа, null, строки, объекты, списки). Строки: выделить буфер, вызвать `Byond_ToString()`; запись — `ByondValue_SetStr()`. Функции возвращают bool, при ошибке — `Byond_LastError()` (двухшаговый буфер: длина 0 — ошибка; ненулевая — требуемая длина). Ссылки: `ByondValue_IncRef()`/`DecRef()`; результаты API уже имеют +1 ref → нужно `DecRef`; возвращаемое значение из `call_ext` — с ссылкой. Потоки: серверные вызовы из чужого потока блокируются до главного; `Byond_ThreadSync()` — выполнить callback в главном потоке. C++-обёртки: `byondapi_cpp_wrappers.cpp/h`, класс `ByondValue`; аргументы `call_ext` можно типизировать как `ByondValue v[]`, возвращаемое — `CByondValue`; `CatchingByondExceptions` в `try` превращает ошибки в исключение `ByondExtException`. Пример: `extern "C" BYOND_EXPORT CByondValue merge(int n, ByondValue v[])`.
+- **CSS-атрибуты (DM-CSS)**: подмножество CSS для output, maptext и прочих контролов. Поддерживаются: `color`, `background`, `background-color`, `background-image` (только output), `font`, `font-family`, `font-style`, `font-weight`, `font-size`, `text-decoration` (`underline`, `overline`, `line-through`, `blink`, `none`), `text-align` (`justify` — output/maptext), `vertical-align` (только maptext и другие; `top`/`middle`/`bottom`), `text-indent`, `margin-left/right/top/bottom/margin`, `width`/`height` (для картинок), `line-height` (output: <1 не учитывается; только безразмерные числа, проценты, em), `white-space` (`normal`, `nowrap`, `pre`, `pre-wrap`, `pre-line`), `text-overflow` (только maptext: `clip`, `ellipsis`, строка; по умолчанию пустая), `text-shadow` (только maptext), `-dm-text-outline` (только maptext; `width color style`, стиль — пусто или `sharp`/`square`, см. фильтр outline). Псевдоклассы: `:link` (output, maptext, other), `:visited` (output), `:active` (не используется), `:hover` (maptext). Псевдоклассы меняют только цвет текста.
+- **HTML-цвета**: `#rrggbb`, `#rrggbbaa` (alpha в некоторых случаях), `#rgb` (= `#rrggbb` по повтору цифр, `#F00` = `#FF0000`). Именованные (важно: не все совпадают с CSS): `black #000000`, `silver #C0C0C0`, `gray/grey #808080`, `white #FFFFFF`, `maroon #800000`, `red #FF0000`, `purple #800080`, `fuchsia/magenta #FF00FF`, **`green #00C000`** (не `#008000`), `lime #00FF00`, `olive/gold #808000`, `yellow #FFFF00`, `navy #000080`, `blue #0000FF`, `teal #008080`, `aqua/cyan #00FFFF`.
+- **Цветовые пространства** (см. также `rgb`, `rgb2num`, `gradient`, `animate`, фильтр `color`): `COLORSPACE_RGB` (по умолчанию; 0–255 на компонент, альфа опционально); `COLORSPACE_HSV` (hue 0–360, 0 — красный, 60 — жёлтый, 120 — зелёный; saturation и value 0–100; value — яркость наибольшей компоненты); `COLORSPACE_HSL` (hue 0–360; saturation 0–100; luminance 0–100 — среднее min и max; чистые тона: S=100, L=50); `COLORSPACE_HCY` (hue 0–360, chroma 0–100, Y — яркость по восприятию: для чистого красного Y ≈ 29,9; при chroma 0 и 100 цвета воспринимаются одинаково яркими).
+- **stddef.dm**: специальный файл, который включается в каждый проект при компиляции; содержит константы и встроенные datum. Чтобы его увидеть — создать в Dream Maker новый файл `stddef.dm` (заполнится автоматически). Содержимое может меняться между версиями BYOND, но обратная совместимость поддерживается.
+
+## Итог чтения info.html
+
+Справка `info.html` (150 чанков, 0–149) прочитана полностью. Конспекты записаны для всех разделов; раздел «Appendix» закрыт, `stddef.dm` — указатель (содержимое не выгружено, см. «Открытые вопросы»).
 
 ## Сверка с репозиторием (сделано для info 33–50)
 

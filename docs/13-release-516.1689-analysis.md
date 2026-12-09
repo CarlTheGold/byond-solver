@@ -28,16 +28,16 @@
   (сервер), `dreamseeker.exe` (клиент), `byond.exe`, `dd.exe`, `dreamdeploy.exe`, `byondcore.dll`
   (ядро и компилятор, 4,4 МБ), `byondext.dll`, `byondwin.dll`, `fmodex.dll`, `WebView2Loader.dll`.
 - `help/`: `byond.chm`, `dreammaker.chm`, `dreamdaemon.chm`, `dreamseeker.chm`, `ref/` с
-  `info.html` (2026-11-10) и `contents.html` (2026-03-12). Полного сравнения с той версией справки,
+  `info.html` и `contents.html` (даты записей в архиве: 2026-11-10 и 2026-03-12). Полного сравнения с той версией справки,
   по которой написан `docs/12`, не делалось; проверены отдельные утверждения (раздел 6).
 - `byondapi/`: `byondapi.h`, `byondapi.lib`, C++-обёртки, пример.
 - `cfg/`: `byond.dmf`, `irc.dms`, `telnet.dms`, `stub.dm`, `joysticks.txt`.
 
-**Архитектура компилятора** (по таблицам импорта и экспорта): `dm.exe` — тонкая командная обёртка.
-Он импортирует класс `DungBuilder` из `byondcore.dll`. В строках этой DLL (в том числе в именах экспортируемых функций) 102 упоминания `DungBuilder@@`:
-`SetWarningLevel`, `AddCommandLineMacro`, `SetCleanCompileFlag`, `SetVerbosePathFlag`,
-`GetSourceFileList`, `GenDB`, `LoadDB`, `SaveDB`, `SaveDMP`, `GetErrorCounts` и др. Логика разбора и
-проверки лежит в DLL.
+**Архитектура компилятора** (по строкам бинарников): `dm.exe` ссылается на методы класса
+`DungBuilder`, который находится в `byondcore.dll`. Проверенные имена методов в `byondcore.dll`:
+`SetWarningLevel`, `AddCommandLineMacro`, `GetSourceFileList`, `LocateSourceFileHubPackage`, `GenDB`,
+`LoadDB`, `LoadDMP`, `SaveDB`, `SaveDMP`, `ClearDB`, `GetErrorCounts`. Всего 102 упоминания
+`DungBuilder@@` (символы и строки). Логика компиляции лежит в DLL; её устройство дальше не разбиралось.
 
 ## 3. Флаги командной строки `dm.exe`
 
@@ -45,7 +45,8 @@
 
 | Флаг | Смысл (по строке помощи) |
 |---|---|
-| `-clean` | чистая сборка |
+| `-clean` | чистая сборка (`clean compile`) |
+| `-dump_map` | вывод карты (есть в строке помощи; подробности не проверялись) |
 | `-h` | справка |
 | `-l` | список всех подключённых исходных файлов |
 | `-o` | показать дерево объектов |
@@ -76,8 +77,7 @@
   только эти два);
 - `unused_var` — официальный пример в описании `#pragma ignore`.
 
-Остальные имена есть в бинарнике рядом с текстами сообщений, но их назначение и уровень по умолчанию в
-справке не описаны. Не выдавайте их описание как официальное, пока не проверено на запуске.
+Остальные имена есть в строках `byondcore.dll`, но их назначение и уровень по умолчанию в справке не описаны. Не выдавайте их описание как официальное, пока не проверено на запуске.
 
 Примеры текстов ошибок и предупреждений компилятора (из `byondcore.dll`): `duplicate definition`,
 `undefined proc`, `undefined type path`, `undefined var`, `statement has no effect`,
@@ -85,8 +85,9 @@
 `Procedure is too large; break it into multiple sub-procedures`,
 `call() for external libraries has been deprecated; Use call_ext() instead`.
 
-Есть также текст предупреждения «Disabling loop_checks is dangerous…» — о том, что отключение проверок
-циклов опасно и зависание мира возможно. Механизм, которым он включается, не проверен.
+Есть текст предупреждения «Disabling loop_checks is dangerous and should only be used as a temporary
+debugging measure» (в `byondcore.dll`). То есть отключать проверки циклов можно только временно, для отладки.
+Как именно это включается (pragma или флаг), не проверено.
 
 ## 5. Встроенные имена: сверка со справкой 516.1689
 
@@ -100,10 +101,12 @@
 Это совпадает с `docs/04`, `docs/05`: такие константы в tgstation задаются макросами, а не встроенными
 именами.
 
-Отдельно: `SEE_PIXELS`, `SEE_BLACKNESS`, `EDGE_PERSPECTIVE` описаны в справке. Официальное описание
-`SEE_PIXELS`: поддерживается только для top-down карт и плохо сочетается с другими флагами. Поэтому
-закомментированные в tgstation макросы (`docs/11`) — это осознанное решение кодбазы, а не
-несуществующие имена.
+Отдельно: `SEE_PIXELS`, `SEE_BLACKNESS`, `EDGE_PERSPECTIVE` описаны в справке. Текст справки для
+`SEE_PIXELS`: «if an object is located on an unlit area, but some of its pixels are in a lit area (via
+pixel_x,y or smooth movement), can see those pixels». `SEE_BLACKNESS`: «render dark tiles as blackness».
+Поэтому закомментированные в tgstation макросы (`docs/11`) — решение кодбазы, а не несуществующие
+имена. `EDGE_PERSPECTIVE` в справке — флаг `client.perspective`, который ограничивает прокрутку границами
+`edge_limit`.
 
 Имя `make_generator` есть в таблице имён DLL, но в справке отсутствует. Назначение не проверено.
 

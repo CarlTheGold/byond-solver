@@ -1,0 +1,4 @@
+Debug of byondcore.dll
+======================
+
+0xd  type=13  rva=0x3d57a4  size=1040

@@ -1,0 +1,27 @@
+Resources of byondcore.dll
+==========================
+
+VERSION (1)
+  1  lang=0  rva=0x4370a0  size=748
+    FileVersion=5.0.516.1689
+    ProductVersion=5.0.516.1689 (5.0 Public)
+    OriginalFilename=byondcore.dll
+    InternalName=byondcore.dll
+    FileDescription=BYOND Core DLL
+    CompanyName= 
+    LegalCopyright=© 2026 BYOND Software
+    ProductName=BYOND Core DLL
+
+MANIFEST (1)
+  2  lang=1033  rva=0x43738c  size=381
+    <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+    <assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+      <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+        <security>
+          <requestedPrivileges>
+            <requestedExecutionLevel level='asInvoker' uiAccess='false' />
+          </requestedPrivileges>
+        </security>
+      </trustInfo>
+    </assembly>
+    

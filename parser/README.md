@@ -25,7 +25,7 @@ python3 parser/dm_parser.py examples/sample_machinery.dm
 # то же в JSON (тела proc не включаются, пока не указан --bodies)
 python3 parser/dm_parser.py examples/sample_machinery.dm --json --bodies
 
-# тесты (67 тестов)
+# тесты (68 тестов)
 cd parser && python3 -m unittest test_dm_parser test_dm_check
 ```
 

@@ -55,6 +55,8 @@ byond-solver/
 │   ├── 08-forum-solutions.md         # индекс форумных решений
 │   ├── 09-codebase-index.md          # кодбазы SS13 и их состояние в репозитории
 │   ├── 10-codebase-differences.md    # различия кодбаз: хуки, сигналы, UI, версии BYOND
+│   ├── 12-byond-reference-digest.md  # конспект официальной справки BYOND (info.html, contents.html)
+│   ├── 13-release-516.1689-analysis.md # разбор официального архива 516.1689 (бинарники, компилятор, справка)
 │   ├── 11-shaders-and-rendering.md   # фильтры, рендер-конвейер, шейдеры (их в DM нет)
 │   ├── generated/                    # майнинг кодбаз (tools/mine_ss13.py)
 │   │   ├── README.md                 # индекс майнинга и как его обновить
@@ -70,11 +72,12 @@ byond-solver/
 │   ├── analyze.py                    # запросы по всему дереву .dm, кэш
 │   ├── dm_check.py                   # эвристический линтер по правилам базы знаний
 │   ├── test_dm_parser.py             # unittest, 22 теста
-│   ├── test_dm_check.py              # unittest, 45 тестов линтера
+│   ├── test_dm_check.py              # unittest, 46 тестов линтера
 │   └── README.md                     # как запускать парсер
 ├── tools/
 │   ├── fetch_ss13.py                 # скачать кодбазу с GitHub в ~/.cache/ss13/
-│   └── mine_ss13.py                  # майнинг кодбазы в docs/generated/
+│   ├── mine_ss13.py                  # майнинг кодбазы в docs/generated/
+│   └── inspect_byond_build.py        # разбор архива сборки BYOND (статически, без запуска)
 └── examples/
     └── sample_machinery.dm           # пример для парсера и тестов
 ```

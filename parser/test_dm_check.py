@@ -128,6 +128,12 @@ class TestRemovedAndNonexistent(unittest.TestCase):
         self.assertIn("V026", ids(src, V515))
         self.assertNotIn("V026", ids(src, OLD))
 
+    def test_call_with_library_is_warning_not_error(self):
+        # docs/07 §2.1: call() с библиотекой даёт предупреждение компилятора (deprecated), код собирается.
+        src = 'x = call(\"libfoo.so\", \"fn\")(1)\n'
+        levels = {i.level for i in c.check_text(src, "t.dm", V515, None) if i.rule == "V026"}
+        self.assertEqual(levels, {"WARNING"})
+
     def test_call_proc_by_path_is_not_a_library(self):
         # tgstation: callproc.dm - call("/proc/[procname]")(args) - вызов proc, не библиотека
         self.assertNotIn("V026", ids('x = call("/proc/[procname]")(arglist(a))\n', V515))

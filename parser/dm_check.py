@@ -107,6 +107,7 @@ _STRUCT_RULES = [
 # Правила версий: (id, kind, since, name, pattern, mode, title, ref)
 #   kind "needs"   - ERROR, если цель ранее since (конструкция отсутствует в сборке);
 #   kind "removed" - ERROR, если цель не ранее since (конструкция удалена/изменена);
+#   kind "deprecated" - WARNING, если цель не ранее since (компилятор помечает как устаревшее, но код собирается);
 #   mode "masked"  - поиск по коду без содержимого строк; "keep" - с содержимым строк.
 _VERSION_RULES = [
     ("V001", "needs", (515, 1590), None, r"::", "masked",
@@ -159,7 +160,7 @@ _VERSION_RULES = [
      "`load_ext()`", "docs/12 (ключевые результаты, 516+)"),
     ("V024", "needs", (516, 0), None, r"byond,await:", "keep",
      "`call_ext(\"...\", \"byond,await:...\")` (строка функции)", "docs/12 (release notes 516)"),
-    ("V026", "removed", (515, 1590), None, r"(?<![\w.])call\s*\(\s*([\"'])(?!/)[^\"']*\1\s*,", "keep",
+    ("V026", "deprecated", (515, 1590), None, r"(?<![\w.])call\s*\(\s*([\"'])(?!/)[^\"']*\1\s*,", "keep",
      "`call(\"lib\", \"fn\")` для внешней библиотеки (вызов proc по пути `call(\"/proc/...\")` не затрагивается)",
      "docs/07 §2.1 (515.1590: использовать call_ext)"),
 ]
@@ -210,9 +211,11 @@ def _build_catalog() -> None:
     for r in _STRUCT_RULES:
         RULE_TABLES[r.id] = r
     for rid, kind, since, _name, _pat, _mode, title, ref in _VERSION_RULES:
-        level = "ERROR"
+        level = "WARNING" if kind == "deprecated" else "ERROR"
         if kind == "needs":
             t = f"{title}: нужна BYOND {_fmt_build(since)}+"
+        elif kind == "deprecated":
+            t = f"{title}: устарело с BYOND {_fmt_build(since)} (компилятор предупреждает, код собирается)"
         else:
             t = f"{title}: изменено/удалено с BYOND {_fmt_build(since)}"
         RULE_TABLES[rid] = Rule(rid, level, t, ref)
@@ -648,6 +651,8 @@ def check_text(text: str, filename: str = "<text>", target: Build = DEFAULT_TARG
                 raw.append((no, rid, f"{title}: нужна BYOND {_fmt_build(since)}+, цель {_fmt_build(target)}"))
             elif kind == "removed" and target >= since:
                 raw.append((no, rid, f"{title}: с BYOND {_fmt_build(since)} изменено, цель {_fmt_build(target)}"))
+            elif kind == "deprecated" and target >= since:
+                raw.append((no, rid, f"{title}: с BYOND {_fmt_build(since)} устарело, цель {_fmt_build(target)}"))
 
     # 2) паттерны стиля и ловушек
     for rid, level, pat, mode, title, ref in _PATTERN_RULES:

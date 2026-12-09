@@ -1,0 +1,12 @@
+Imports of byondcore.dll
+========================
+
+steam_api.dll (8 symbols)
+  SteamAPI_GetHSteamUser
+  SteamAPI_UnregisterCallback
+  SteamInternal_ContextInit
+  SteamInternal_FindOrCreateUserInterface
+  SteamAPI_IsSteamRunning
+  SteamAPI_RunCallbacks
+  SteamAPI_RegisterCallback
+  SteamAPI_Init

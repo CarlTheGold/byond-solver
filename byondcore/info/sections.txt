@@ -1,0 +1,8 @@
+Sections of byondcore.dll
+=========================
+
+.text  va=0x1000  vsize=3821722  raw=0x400  rsize=3822080  CODE EXECUTE READ
+.rdata  va=0x3a7000  vsize=419536  raw=0x3a5600  rsize=419840  INITIALIZED_DATA READ
+.data  va=0x40e000  vsize=164100  raw=0x40be00  rsize=56832  INITIALIZED_DATA READ WRITE
+.rsrc  va=0x437000  vsize=1292  raw=0x419c00  rsize=1536  INITIALIZED_DATA READ
+.reloc  va=0x438000  vsize=181676  raw=0x41a200  rsize=181760  INITIALIZED_DATA READ

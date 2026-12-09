@@ -1,0 +1,454 @@
+Imports of byondcore.dll
+========================
+
+byondext.dll (78 symbols)
+  png_read_end
+  png_destroy_read_struct
+  png_destroy_write_struct
+  png_write_end
+  png_write_image
+  png_read_image
+  jpeg_start_compress
+  png_init_io
+  png_read_update_info
+  png_malloc
+  jpeg_set_defaults
+  png_set_strip_16
+  png_free
+  png_get_rowbytes
+  png_get_IHDR
+  png_set_IHDR
+  png_set_PLTE
+  png_get_text
+  png_set_packing
+  png_set_gray_to_rgb
+  png_set_expand
+  png_set_text
+  png_set_tRNS
+  deflate
+  deflateEnd
+  jpeg_write_scanlines
+  deflateInit2_
+  zipOpen
+  zipOpenFp
+  jpeg_finish_compress
+  jpeg_read_header
+  zipDetachFp
+  zipOpenNewFileInZip
+  jpeg_start_decompress
+  jpeg_read_scanlines
+  jpeg_finish_decompress
+  png_read_info
+  zipWriteInFileInZip
+  zipCloseFileInZip
+  zipClose
+  unzOpen
+  unzOpenFp
+  unzDetachFp
+  unzClose
+  unzGetGlobalInfo
+  unzGoToFirstFile
+  unzGoToNextFile
+  unzGetCurrentFileInfo
+  unzOpenCurrentFile
+  unzCloseCurrentFile
+  unzReadCurrentFile
+  png_write_info
+  inflate
+  png_set_sig_bytes
+  png_check_sig
+  png_create_info_struct
+  inflateEnd
+  png_create_write_struct
+  crc32
+  png_create_read_struct
+  inflateInit2_
+  uncompress
+  EGifSpew
+  jpeg_stdio_src
+  jpeg_stdio_dest
+  jpeg_destroy_decompress
+  jpeg_destroy_compress
+  jpeg_CreateDecompress
+  jpeg_CreateCompress
+  jpeg_std_error
+  MakeSavedImage
+  MakeMapObject
+  QuantizeBuffer
+  DGifCloseFile
+  DGifSlurp
+  DGifOpenFilePointer
+  EGifCloseFile
+  EGifOpenFilePointer
+
+WSOCK32.dll (28 symbols)
+  ord_23
+  ord_52
+  ord_22
+  ord_115
+  ord_21
+  ord_116
+  ord_111
+  ord_103
+  ord_108
+  ord_101
+  ord_19
+  ord_18
+  ord_16
+  ord_13
+  ord_10
+  ord_9
+  ord_7
+  ord_6
+  ord_12
+  ord_4
+  ord_3
+  ord_2
+  ord_1
+  ord_151
+  ord_15
+  ord_5
+  ord_57
+  ord_11
+
+WINMM.dll (5 symbols)
+  timeGetDevCaps
+  timeBeginPeriod
+  timeEndPeriod
+  timeKillEvent
+  timeSetEvent
+
+KERNEL32.dll (94 symbols)
+  IsDebuggerPresent
+  IsProcessorFeaturePresent
+  TerminateProcess
+  GetCurrentProcess
+  SetUnhandledExceptionFilter
+  UnhandledExceptionFilter
+  GetModuleHandleW
+  WaitForSingleObjectEx
+  InitializeCriticalSectionAndSpinCount
+  FindClose
+  SetEnvironmentVariableA
+  GetEnvironmentVariableA
+  GetSystemTimeAsFileTime
+  QueryPerformanceFrequency
+  QueryPerformanceCounter
+  GetVersionExW
+  DeviceIoControl
+  CloseHandle
+  CreateFileA
+  DisableThreadLibraryCalls
+  GetModuleFileNameW
+  GetCurrentProcessId
+  GetVolumeInformationA
+  LoadLibraryA
+  FreeLibrary
+  WideCharToMultiByte
+  MultiByteToWideChar
+  GetFileAttributesW
+  SetEndOfFile
+  SetFileAttributesW
+  OutputDebugStringA
+  GetLastError
+  InitializeCriticalSection
+  EnterCriticalSection
+  LeaveCriticalSection
+  DeleteCriticalSection
+  SetEvent
+  ResetEvent
+  WaitForSingleObject
+  CreateEventW
+  InitializeSListHead
+  RaiseException
+  VirtualProtect
+  VirtualQuery
+  GetProcAddress
+  LoadLibraryExA
+  Sleep
+  AreFileApisANSI
+  ReadFile
+  HeapCreate
+  HeapFree
+  GetFullPathNameW
+  WriteFile
+  GetDiskFreeSpaceW
+  LockFile
+  SetFilePointer
+  GetFullPathNameA
+  UnlockFileEx
+  GetTempPathW
+  CreateMutexW
+  CreateFileW
+  UnmapViewOfFile
+  HeapValidate
+  HeapSize
+  GetTempPathA
+  GetDiskFreeSpaceA
+  GetFileAttributesA
+  GetFileAttributesExW
+  GetVersionExA
+  DeleteFileA
+  DeleteFileW
+  HeapReAlloc
+  GetSystemInfo
+  HeapAlloc
+  HeapDestroy
+  UnlockFile
+  LockFileEx
+  GetFileSize
+  SystemTimeToFileTime
+  GetSystemTime
+  FormatMessageA
+  CreateFileMappingW
+  MapViewOfFile
+  GetTickCount
+  FlushFileBuffers
+  FormatMessageW
+  PulseEvent
+  LocalFree
+  LoadLibraryW
+  OpenProcess
+  GetCurrentThreadId
+  CreateThread
+  GetExitCodeProcess
+  FindFirstFileW
+
+USER32.dll (4 symbols)
+  KillTimer
+  SetTimer
+  PostMessageW
+  MessageBoxW
+
+ADVAPI32.dll (6 symbols)
+  GetUserNameW
+  RegCreateKeyExW
+  RegOpenKeyExW
+  RegQueryValueExW
+  RegSetValueExW
+  RegCloseKey
+
+SHELL32.dll (5 symbols)
+  SHFileOperationW
+  SHBrowseForFolderW
+  SHGetSpecialFolderPathW
+  SHGetPathFromIDListW
+  SHGetMalloc
+
+MSVCP140.dll (26 symbols)
+  ?uncaught_exception@std@@YA_NXZ
+  ?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+  ?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAE_JPBD_J@Z
+  ?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+  ?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEDD@Z
+  ?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ
+  ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAV01@AAV01@@Z@Z
+  ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
+  ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+  ??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ
+  ?_Pninc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEPADXZ
+  ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ
+  ??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ
+  ??0?$basic_ios@DU?$char_traits@D@std@@@std@@IAE@XZ
+  ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z
+  ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UAE@XZ
+  ?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEXXZ
+  ?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEXXZ
+  ?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z
+  ?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@PAD_J@Z
+  ?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JXZ
+  ?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ
+  ?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ
+  ?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPAD_J@Z
+  ?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPBD_J@Z
+  ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ
+
+WINHTTP.dll (15 symbols)
+  WinHttpSetStatusCallback
+  WinHttpCrackUrl
+  WinHttpOpen
+  WinHttpQueryDataAvailable
+  WinHttpWriteData
+  WinHttpSetOption
+  WinHttpReadData
+  WinHttpQueryHeaders
+  WinHttpReceiveResponse
+  WinHttpSendRequest
+  WinHttpSetTimeouts
+  WinHttpAddRequestHeaders
+  WinHttpConnect
+  WinHttpCloseHandle
+  WinHttpOpenRequest
+
+VCRUNTIME140.dll (21 symbols)
+  _purecall
+  __CxxFrameHandler3
+  memcpy
+  memmove
+  memset
+  __std_terminate
+  strchr
+  strstr
+  strrchr
+  __std_type_info_compare
+  longjmp
+  _setjmp3
+  _CxxThrowException
+  __RTDynamicCast
+  memchr
+  __current_exception
+  __current_exception_context
+  _except_handler4_common
+  __std_exception_copy
+  __std_exception_destroy
+  __std_type_info_destroy_list
+
+api-ms-win-crt-heap-l1-1-0.dll (5 symbols)
+  calloc
+  _callnewh
+  free
+  malloc
+  realloc
+
+api-ms-win-crt-runtime-l1-1-0.dll (15 symbols)
+  _initialize_onexit_table
+  _initterm
+  _initterm_e
+  _initialize_narrow_environment
+  _cexit
+  _configure_narrow_argv
+  _seh_filter_dll
+  terminate
+  _getpid
+  abort
+  _execute_onexit_table
+  _crt_atexit
+  strerror
+  _errno
+  _register_onexit_function
+
+api-ms-win-crt-stdio-l1-1-0.dll (29 symbols)
+  __stdio_common_vfprintf
+  _fileno
+  fputs
+  fflush
+  fgets
+  _wfsopen
+  __stdio_common_vsprintf
+  fclose
+  _wfopen
+  _get_osfhandle
+  tmpfile
+  __acrt_iob_func
+  _set_printf_count_output
+  rewind
+  clearerr
+  fgetc
+  __stdio_common_vswprintf
+  __stdio_common_vfscanf
+  fread
+  ftell
+  fputc
+  fopen
+  putc
+  getc
+  ferror
+  feof
+  __stdio_common_vsscanf
+  fwrite
+  fseek
+
+api-ms-win-crt-time-l1-1-0.dll (10 symbols)
+  _mktime64
+  _utime64
+  clock
+  _ftime64
+  strftime
+  _gmtime64
+  _ctime64
+  _localtime64_s
+  _time64
+  _localtime64
+
+api-ms-win-crt-math-l1-1-0.dll (16 symbols)
+  _CIatan2
+  _CIfmod
+  _libm_sse2_acos_precise
+  _libm_sse2_asin_precise
+  _libm_sse2_atan_precise
+  modf
+  _libm_sse2_cos_precise
+  _libm_sse2_exp_precise
+  _libm_sse2_log_precise
+  _libm_sse2_pow_precise
+  _libm_sse2_sin_precise
+  _libm_sse2_tan_precise
+  truncf
+  ceil
+  floor
+  _libm_sse2_sqrt_precise
+
+api-ms-win-crt-string-l1-1-0.dll (20 symbols)
+  strpbrk
+  islower
+  ispunct
+  _stricmp
+  _strdup
+  wcsncpy
+  strtok
+  strcspn
+  strncmp
+  tolower
+  strncpy
+  isspace
+  isalnum
+  toupper
+  isprint
+  isdigit
+  isalpha
+  isupper
+  isxdigit
+  strspn
+
+api-ms-win-crt-convert-l1-1-0.dll (9 symbols)
+  strtoull
+  _wcstombs_l
+  atol
+  strtol
+  strtoul
+  atoi
+  _wcstombs_s_l
+  atof
+  strtod
+
+api-ms-win-crt-utility-l1-1-0.dll (3 symbols)
+  srand
+  qsort
+  rand
+
+api-ms-win-crt-filesystem-l1-1-0.dll (13 symbols)
+  _wrename
+  _wunlink
+  remove
+  _fstat64i32
+  _findclose
+  _wfindnext64i32
+  _wfullpath
+  _wrmdir
+  _wchdir
+  _wmkdir
+  _wstat64i32
+  _wremove
+  _wfindfirst64i32
+
+api-ms-win-crt-environment-l1-1-0.dll (2 symbols)
+  getenv
+  _wgetcwd
+
+api-ms-win-crt-multibyte-l1-1-0.dll (2 symbols)
+  _mbstowcs_s_l
+  _mbtowc_l
+
+api-ms-win-crt-locale-l1-1-0.dll (2 symbols)
+  _create_locale
+  setlocale
